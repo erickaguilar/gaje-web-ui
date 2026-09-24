@@ -526,6 +526,15 @@ window.ChatEngineController = {
             }
         }
 
+        const isExtraction = (window.ChatState?.chatMode || 'extraction') === 'extraction';
+        // Greedy determinista (T=0.0) es requisito funcional empírico en extracción para evitar competencia con el prior paramétrico
+        const effTemp = window.ChatState?.temperature ?? (isExtraction ? 0.0 : 0.6);
+        const effMaxTokens = isExtraction ? 128 : 512;
+        const effSysPrompt = isExtraction
+            ? "Tu nombre es GAJE. Responde de forma directa y concisa basándote en la memoria del sistema. Si un hecho no está en memoria, dilo honestamente."
+            : "Tu nombre es GAJE. Eres un asistente de inteligencia artificial avanzado, servicial, conciso y preciso.";
+        const useMem = window.ChatState?.useMemory !== false;
+
         return fetch('/api/chat/stream', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -533,7 +542,10 @@ window.ChatEngineController = {
                 message: message,
                 model: modelName,
                 history: recentHistory,
-                temperature: window.ChatState.temperature ?? 0.3
+                temperature: effTemp,
+                max_tokens: effMaxTokens,
+                system_prompt: effSysPrompt,
+                use_memory: useMem
             }),
             signal: window.ChatState.abortController.signal
         }).then(async (response) => {
@@ -567,6 +579,11 @@ window.ChatEngineController = {
                         try {
                             const parsed = JSON.parse(payload);
                             if (parsed && typeof parsed === 'object') {
+                                if (parsed.type === 'memory' && parsed.telemetry) {
+                                    if (!latestMetrics) latestMetrics = {};
+                                    latestMetrics.memory = parsed.telemetry;
+                                    continue;
+                                }
                                 if (parsed.__gaje_metrics__) {
                                     latestMetrics = parsed.__gaje_metrics__;
                                     if (parsed.dna) window.ChatComposerController?.updateDNA(parsed.dna);
@@ -612,6 +629,16 @@ window.ChatEngineController = {
                     recentHistory = recentHistory.slice(0, -1);
                 }
             }
+
+            const isExtraction = (window.ChatState?.chatMode || 'extraction') === 'extraction';
+            // Greedy determinista (T=0.0) es requisito funcional empírico en extracción para evitar competencia con el prior paramétrico
+            const effTemp = window.ChatState?.temperature ?? (isExtraction ? 0.0 : 0.6);
+            const effMaxTokens = isExtraction ? 128 : 512;
+            const effSysPrompt = isExtraction
+                ? "Tu nombre es GAJE. Responde de forma directa y concisa basándote en la memoria del sistema. Si un hecho no está en memoria, dilo honestamente."
+                : "Tu nombre es GAJE. Eres un asistente de inteligencia artificial avanzado, servicial, conciso y preciso.";
+            const useMem = window.ChatState?.useMemory !== false;
+
             const response = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -619,7 +646,10 @@ window.ChatEngineController = {
                     message: text,
                     model: modelName,
                     history: recentHistory,
-                    temperature: window.ChatState.temperature ?? 0.3
+                    temperature: effTemp,
+                    max_tokens: effMaxTokens,
+                    system_prompt: effSysPrompt,
+                    use_memory: useMem
                 })
             });
             const data = await response.json();

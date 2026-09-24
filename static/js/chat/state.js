@@ -7,6 +7,8 @@ window.ChatState = {
     activeModel: 'max.gaje',
     engineMode: 'wasm', // 'wasm' | 'native'
     temperature: parseFloat(localStorage.getItem('gaje_temperature')) || 0.3,
+    useMemory: localStorage.getItem('gaje_use_memory') !== 'false',
+    chatMode: localStorage.getItem('gaje_chat_mode') || 'extraction', // 'extraction' | 'synthesis'
     isGenerating: false,
     abortController: null,
     modelsData: [

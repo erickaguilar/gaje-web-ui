@@ -377,8 +377,37 @@ window.ChatTelemetryController = {
         }
 
         try {
-            const res = await fetch(`/api/memory/epochs?organism=${encodeURIComponent(organism)}`);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            let res = await fetch(`/api/memory/epochs?organism=${encodeURIComponent(organism)}`).catch(() => null);
+            if (!res || !res.ok) {
+                // Fallback a API nativa unificada de memoria (.gmem v2)
+                res = await fetch('/api/memory').catch(() => null);
+                if (res && res.ok) {
+                    const memData = await res.json();
+                    tableBody.innerHTML = '';
+                    const niches = memData.niches_detail || [];
+                    if (niches.length === 0) {
+                        tableBody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 0.8rem; color: var(--text-muted);">Sin nichos activos (Total recuerdos: ${memData.total_memories || 0})</td></tr>`;
+                    } else {
+                        niches.forEach((n, idx) => {
+                            const tr = document.createElement('tr');
+                            tr.style.borderBottom = '1px solid rgba(255,255,255,0.04)';
+                            tr.innerHTML = `
+                                <td style="padding: 0.4rem; font-weight: bold; color: var(--neon-cyan);">★ ${idx + 1}</td>
+                                <td style="padding: 0.4rem; color: var(--text-muted);">${n.name}</td>
+                                <td style="padding: 0.4rem;"><span style="display: inline-block; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.65rem; background: rgba(74, 222, 128, 0.14); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35);">SOBERANO</span></td>
+                                <td style="padding: 0.4rem;">${n.count}</td>
+                                <td style="padding: 0.4rem; font-family: monospace; font-size: 0.68rem; color: var(--text-muted);">τ = ${n.threshold}</td>
+                                <td style="padding: 0.4rem; color: var(--text-muted);">Centrado L2: ${memData.whitening_active ? 'Activo' : (memData.whitening_missing ? 'Ausente (Fallback τ*=0.50)' : 'Inactivo')}</td>
+                                <td style="padding: 0.4rem; text-align: center;"><span style="font-size: 0.65rem; color: var(--neon-cyan);">ACTIVO</span></td>
+                            `;
+                            tableBody.appendChild(tr);
+                        });
+                    }
+                    return;
+                }
+            }
+
+            if (!res || !res.ok) throw new Error(`HTTP ${res ? res.status : 'offline'}`);
             const data = await res.json();
             if (!data || data.error || !data.epochs) {
                 tableBody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 0.8rem; color: var(--text-muted);">${data?.error || 'Sin épocas registradas'}</td></tr>`;
@@ -522,15 +551,25 @@ window.ChatTelemetryController = {
                         return;
                     }
 
-                    const res = await fetch('/api/memory/epochs/consolidate', {
+                    let res = await fetch('/api/memory/consolidate', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ organism, dedup_threshold: 0.95 })
-                    });
+                        body: JSON.stringify({ dedup_threshold: 0.95 })
+                    }).catch(() => null);
+
+                    if (!res || !res.ok) {
+                        res = await fetch('/api/memory/epochs/consolidate', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ organism, dedup_threshold: 0.95 })
+                        });
+                    }
+
                     const data = await res.json();
                     if (feedback) {
                         const s = data.stats || {};
-                        feedback.innerText = `✓ Ciclo de Sueño completado: Época ${data.epoch_id} (${s.episodic_transferred || 0} transferidos, ${s.duplicates_pruned || 0} podados)`;
+                        const removed = data.removed !== undefined ? data.removed : (s.duplicates_pruned || 0);
+                        feedback.innerText = `✓ Ciclo de consolidación completado (${removed} duplicados podados)`;
                         setTimeout(() => { feedback.style.display = 'none'; }, 4500);
                     }
                     this.updateEpochsTab();
