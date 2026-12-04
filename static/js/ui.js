@@ -151,7 +151,7 @@
       .then(function (html) {
         host.innerHTML = html;
         var page = host.getAttribute('data-page') || 'index';
-        var map = { index: 'index.html', chat: 'index.html', architecture: 'architecture.html', docs: 'docs.html' };
+        var map = { index: 'index.html', chat: 'index.html' };
         var target = map[page] || page;
         
         // Activar enlaces en navegación segmentada y dropdown
@@ -168,20 +168,6 @@
         initHeaderMenu(host);
         initTheme();
         updateVersionLabels();
-
-        var monitorBtn = host.querySelector('#y2k-open-monitor-btn');
-        if (monitorBtn) {
-          monitorBtn.addEventListener('click', function () {
-            var modal = document.getElementById('metrics-monitor-modal');
-            if (modal && typeof modal.showModal === 'function') {
-              modal.showModal();
-            } else if (modal) {
-              modal.setAttribute('open', '');
-            } else {
-              window.location.href = 'index.html';
-            }
-          });
-        }
       })
       .catch(function (e) { console.warn('No se pudo cargar header parcial:', e); });
   }

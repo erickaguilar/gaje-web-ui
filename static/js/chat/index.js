@@ -28,14 +28,7 @@
             console.error('🔥 [GAJE-UI] Error inicializando ChatToolbarController:', err);
         }
 
-        // 3. Inicializar telemetría HUD
-        try {
-            if (window.ChatTelemetryController) window.ChatTelemetryController.init();
-        } catch (err) {
-            console.error('🔥 [GAJE-UI] Error inicializando ChatTelemetryController:', err);
-        }
-
-        // 4. Renderizar historial previo si existe
+        // 3. Renderizar historial previo si existe
         try {
             if (window.ChatStorage) await window.ChatStorage.renderHistory();
         } catch (err) {
@@ -63,7 +56,6 @@
         get ModelLoader() { return window.ChatModelLoader; },
         get Engine() { return window.ChatEngineController; },
         get Composer() { return window.ChatComposerController; },
-        get Telemetry() { return window.ChatTelemetryController; },
         reloadToolbar: () => window.ChatToolbarController?.init()
     };
 })();
