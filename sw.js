@@ -9,7 +9,7 @@ try {
   console.warn('[GAJE-SW] No se pudo cargar config.js de forma síncrona, usando fallback:', e);
 }
 
-const VERSION = (self.GAJE_CONFIG && self.GAJE_CONFIG.version) ? self.GAJE_CONFIG.version : '1.7.7';
+const VERSION = (self.GAJE_CONFIG && self.GAJE_CONFIG.version) ? self.GAJE_CONFIG.version : '1.7.4';
 const CACHE_NAME = `gaje-helix-pwa-v${VERSION}`;
 
 const STATIC_ASSETS = [
@@ -79,8 +79,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // No interceptar peticiones de modelos binarios (.flat, /models/) ni endpoints /api/
-  if (url.pathname.endsWith('.flat') || url.pathname.startsWith('/models/') || url.pathname.startsWith('/api/') || url.hostname.includes('huggingface.co')) {
+  // No interceptar peticiones de modelos binarios (.gaje, .flat, .gmem, /models/) ni endpoints /api/
+  if (url.pathname.endsWith('.flat') || url.pathname.endsWith('.gaje') || url.pathname.endsWith('.gmem') || url.pathname.startsWith('/models/') || url.pathname.startsWith('/api/') || url.hostname.includes('huggingface.co')) {
     return;
   }
 

@@ -6,9 +6,9 @@
 (function (scope) {
   'use strict';
 
-  var VERSION = '1.7.8';
-  var BUILD_DATE = '2026-09-09';
-  var BUILD_HASH = 'wasm-ensure-init-fix';
+  var VERSION = '1.7.4';
+  var BUILD_DATE = '2026-12-18';
+  var BUILD_HASH = 'chat-only-sync';
 
   var CONFIG = {
     version: VERSION,

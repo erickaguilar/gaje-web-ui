@@ -330,8 +330,8 @@
 
   /* ── Inyección Dinámica de Versión en HTML ── */
   function updateVersionLabels() {
-    var version = (window.GAJE_CONFIG && window.GAJE_CONFIG.version) ? 'v' + window.GAJE_CONFIG.version : 'v1.7.2';
-    var fullVer = (window.GAJE_CONFIG && window.GAJE_CONFIG.version) ? 'v' + window.GAJE_CONFIG.version + '-alpha' : 'v1.7.2-alpha';
+    var version = (window.GAJE_CONFIG && window.GAJE_CONFIG.version) ? 'v' + window.GAJE_CONFIG.version : 'v1.7.4';
+    var fullVer = (window.GAJE_CONFIG && window.GAJE_CONFIG.version) ? 'v' + window.GAJE_CONFIG.version + '-alpha' : 'v1.7.4-alpha';
 
     document.querySelectorAll('.gaje-version-display').forEach(function (el) {
       el.textContent = version;

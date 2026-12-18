@@ -234,7 +234,7 @@ window.ChatUtils = {
             .filter(Boolean)
             .join(' | ') || '⚡ Episódica | 📚 Documental | 💬 Conversación';
 
-        const sfVal = (envData && envData.software) || clientHw.software || `GAJE Genomic Runtime · v${window.GAJE_CONFIG?.version || '1.7.8'}`;
+        const sfVal = (envData && envData.software) || clientHw.software || `GAJE Genomic Runtime · v${window.GAJE_CONFIG?.version || '1.7.4'}`;
         const hdVal = (envData && envData.hardware) || clientHw.hardware || 'Cliente Web Browser x86_64 / ARM64';
 
         let gpuVal = clientHw.gpu;
@@ -516,7 +516,7 @@ window.ChatUtils = {
         const logContent = `---
 audit_id: "${auditId}"
 application: "GAJE Helix Semantic Compression Platform"
-version: "${window.GAJE_CONFIG?.version || '1.7.6'}"
+version: "${window.GAJE_CONFIG?.version || '1.7.4'}"
 model: "${selectedModelName}"
 engine_mode: "${engineMode}"
 deployment_origin: "${originUrl}"
@@ -626,7 +626,7 @@ ${transcriptMd.trim()}
 
 ---
 
-*Fin del registro de auditoría — GAJE Helix Native Runtime v${window.GAJE_CONFIG?.version || '1.7.8'}*
+*Fin del registro de auditoría — GAJE Helix Native Runtime v${window.GAJE_CONFIG?.version || '1.7.4'}*
 `;
 
         // 4. Descarga automática del archivo Markdown (.md)

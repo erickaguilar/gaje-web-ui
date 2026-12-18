@@ -8,7 +8,8 @@ window.ChatToolbarController = {
         const host = document.getElementById('chat-toolbar');
         if (host && !host.children.length) {
             try {
-                const res = await fetch('static/partials/chat_toolbar.html?v=1.7.4');
+                const url = window.GAJE_CONFIG ? window.GAJE_CONFIG.assetUrl('static/partials/chat_toolbar.html') : 'static/partials/chat_toolbar.html?v=1.7.4';
+                const res = await fetch(url);
                 if (res.ok) {
                     const html = await res.text();
                     host.innerHTML = html;
@@ -274,7 +275,7 @@ window.ChatToolbarController = {
                                navigator.userAgent.includes('Mac') ? 'macOS Darwin' : 'Windows x86_64';
 
         const clientEnv = {
-            software: `GAJE Genomic Runtime (Tronco Encefálico SIMD128) · v${window.GAJE_CONFIG?.version || '1.7.7'}`,
+            software: `GAJE Genomic Runtime (Tronco Encefálico SIMD128) · v${window.GAJE_CONFIG?.version || '1.7.4'}`,
             hardware: `${clientPlatform} (${cores} Cores, ${memoryGb} RAM)`,
             architecture: `${clientPlatform} (Cores: ${cores})`,
             cores: cores,

@@ -1843,8 +1843,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
     fill: none;
 }
 
-/* ── MODAL DE TELEMETRÍA Y DASHBOARD (Desacoplado a static/css/dashboard.css) ── */
-
 /* ── BOTÓN FLOTANTE PARA SCROLL AL FINAL (APPLE HIG / SCANDINAVIAN) ── */
 .scroll-to-bottom-btn {
     position: absolute;

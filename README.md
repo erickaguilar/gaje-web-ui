@@ -7,7 +7,7 @@
   <br>
   <b>Interfaz Web Soberana, PWA e Inferencia WebAssembly In-Browser para Modelos Genómicos y LLMs</b>
   <br>
-  <code>v1.7.1-alpha</code> · <i>Zero-Server Client-Side & Native Streaming Server</i>
+  <code>v1.7.4-alpha</code> · <i>Chat-Only PWA · Zero-Server Client-Side & Native Streaming Server</i>
 </p>
 
 <p align="center">
@@ -22,9 +22,9 @@
 
 ## 🌟 Visión General
 
-**GAJE Helix Web UI** es la interfaz interactiva oficial para el ecosistema **GAJE (Genetic Adaptive Joint Embedding)**. Ofrece una experiencia de chat multimodal, telemetría HUD en tiempo real, visualizador de arquitectura interactivo y gestión de memoria episódica (`.gmem`), diseñada para funcionar en dos modalidades complementarias:
+**GAJE Helix Web UI** es la interfaz interactiva oficial en modo **chat-only** para el ecosistema **GAJE (Genetic Adaptive Joint Embedding)**. Ofrece una experiencia de chat ligera, gestión de memoria episódica (`.gmem`) e inferencia local diseñada para funcionar en dos modalidades complementarias:
 
-1. **Modo Zero-Server (In-Browser WebAssembly):** Ejecuta modelos de lenguaje (`.flat`) íntegramente dentro del hilo secundario del navegador (Web Worker) sin necesidad de un backend o servidor en la nube.
+1. **Modo Zero-Server (In-Browser WebAssembly):** Ejecuta modelos de lenguaje (`.gaje` / `.flat`) íntegramente dentro del hilo secundario del navegador (Web Worker) sin necesidad de un backend o servidor en la nube.
 2. **Modo Servidor Nativo Soberano (`gaje-cli serve`):** Inferencia de ultra-alto rendimiento en streaming (SSE) conectada al núcleo nativo compilado en Rust (Zero-Python Runtime) con memoria `mmap` zero-copy y modo ultra-ligero `--chat-only`.
 
 ---
@@ -42,9 +42,10 @@
   - 🏝️ **Islas de Memoria (.gmem):** Módulos episódico, documental y conversacional.
   - 📦 **Model Cache (Zero-Download):** Descarga el modelo binario (`.flat`) una sola vez y lo almacena localmente en la memoria flash del dispositivo para inicios en menos de 50 ms.
 
-### 🎨 3. Sistema Dual-Theme Y2K
+### 🎨 3. Sistema Tri-Theme Y2K
 - **`y2k-dark = 'HIG-APPLE'` (Oscuro):** Materiales oscuros translúcidos (*Glassmorphism*), acentos neón y scanlines CRT retro-futuristas.
 - **`y2k-light = 'SCANDINAVIAN-DESIGN'` (Claro):** Diseño nórdico minimalista (*Hygge*), estética de cuaderno de campo de laboratorio (*Lab Research Notebook*) y geometría pura (`border-radius: 0px`).
+- **`y2k-zen = 'E-INK TECHNICAL MINIMALIST'` (Zen):** Híbrido papel-digital mate carbón (`#141313`) con contraste de tinta nítido y cero destellos para lectura técnica prolongada.
 
 ### 📦 4. Catálogo de Modelos Certificados (`static/js/config.js`)
 Configuración centralizada y unificada:
@@ -59,30 +60,34 @@ Configuración centralizada y unificada:
 
 ```text
 web_ui/
-├── index.html                  # Chat interactivo, telemetría HUD y consola WASM
-├── architecture.html           # Diagrama interactivo y visor de grafos del sistema
-├── docs.html                   # Centro de documentación técnica y especificaciones
+├── index.html                  # Consola de chat interactiva (PWA chat-only)
 ├── manifest.json               # Manifiesto PWA para instalación en dispositivos móviles y PC
 ├── sw.js                       # Service Worker (Network-First, caché y auto-actualización)
 ├── vercel.json                 # Configuración de despliegue y cabeceras de seguridad
-├── server.py                   # Servidor de desarrollo/investigación Python stdlib
+├── _headers                    # Cabeceras COOP/COEP para Cloudflare Pages / estáticos
 ├── static/
 │   ├── js/
+│   │   ├── bootstrap.js        # Inicialización temprana de tema y entorno
 │   │   ├── config.js           # 🧬 Configuración global, catálogo y control de versiones
 │   │   ├── storage.js          # Motor IndexedDB soberano (GajeHelixDB v3)
 │   │   ├── ui.js               # Control de temas, PWA y carga modular de parciales
 │   │   ├── wasm_worker.js      # Web Worker de inferencia WebAssembly en segundo plano
-│   │   ├── chat/               # Módulos del Chat (Toolbar, Composer, Engine, Telemetry)
-│   │   ├── architecture_view.js# Grafo interactivo SVG
-│   │   └── docs.js             # Gestor de navegación de documentación
+│   │   └── chat/               # Módulos del Chat (Toolbar, Composer, Engine, Sidebar, Storage)
 │   ├── css/
 │   │   ├── base.css            # Layout global, variables de color y componentes Y2K
-│   │   ├── chat.css            # Estilos de chat, composer y HUD de telemetría
-│   │   ├── docs.css            # Estilos de lectura para documentación
-│   │   └── architecture.css    # Estilos del visualizador interactivo
+│   │   ├── chat.css            # Estilos de chat, composer y barra de herramientas
+│   │   ├── sidebar.css         # Estilos de historial y cajón móvil de sesiones
+│   │   ├── messages.css        # Estilos de mensajes y bloques Markdown
+│   │   ├── toasts.css          # Notificaciones efímeras
+│   │   ├── y2k-dark.css        # Tema oscuro HIG-Apple
+│   │   ├── y2k-light.css       # Tema claro Scandinavian Lab Notebook
+│   │   └── y2k-zen.css         # Tema Zen E-Ink Minimalist
 │   ├── partials/
 │   │   ├── header.html         # Barra de navegación superior y acciones PWA
-│   │   ├── chat_toolbar.html   # Toolbar macOS con telemetría y selector de modelo
+│   │   ├── sidebar.html        # Historial y gestión de sesiones
+│   │   ├── chat_toolbar.html   # Toolbar con selector de modelo y estado
+│   │   ├── chat_starters.html  # Sugerencias iniciales de conversación
+│   │   ├── chat_input.html     # Composer de entrada y acciones
 │   │   └── footer.html         # Pie de página interactivo
 │   └── wasm/
 │       ├── _impl.js            # Wrapper JavaScript generado por wasm-bindgen
@@ -125,9 +130,7 @@ cargo build --release --bin gaje-cli
 - `--port <PUERTO>`: Puerto HTTP a escuchar (por defecto `8080`).
 - `--host <IP>`: Dirección de enlace (por defecto `127.0.0.1`).
 - `--chat-only`: Activa el modo ligero optimizado para móviles y terminales edge (desactiva telemetría pesada de laboratorio y optimiza memoria).
-- `--model <RUTA>`: Precarga un organismo binario específico al arrancar (por defecto auto-detecta `born/max.gaje`, `gaje_coder_3b.flat` o `gaje_pico_135m.flat`).
-
-> **💡 Entorno de desarrollo Python alternativo:** Para iteración rápida en la capa de investigación Python sin compilar en Rust, se puede ejecutar `python3 server.py --port 8080` (utiliza el servidor ligero nativo de la biblioteca estándar `http.server`).
+- `--model <RUTA>`: Precarga un organismo binario específico al arrancar (por ejemplo `models/production/smollm2_135m.gaje`).
 
 ---
 
