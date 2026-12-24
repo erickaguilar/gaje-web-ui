@@ -16,45 +16,79 @@
     appName: 'GAJE Helix',
     appDescription: 'Motor de inferencia LLM y compresión semántica genómica.',
     
-    // CDN oficial de modelos binarios .flat
+    // CDN oficial de modelos binarios .gaje
     cdnBaseUrl: 'https://huggingface.co/eaguilar/gaje-models/resolve/main/',
     
-    // Modelo por defecto al iniciar
-    defaultModel: 'max_512_pro.gaje',
+    // Modelo por defecto al iniciar (perfil Q4_0 + Q8_0 tied certificado)
+    defaultModel: 'smollm2_135m.gaje',
     
-    // Catálogo Maestro de Modelos Certificados (Unificado a formato .gaje y .flat)
+    // Catálogo Maestro de Modelos (.gaje v2)
     modelsCatalog: [
+      {
+        id: 'smollm2_135m.gaje',
+        name: 'smollm2_135m.gaje',
+        title: 'SmolLM2 Pico 135M (Certificado)',
+        badge: 'Q4_0 + Q8_0 · 93MB',
+        size_bytes: 97789952,
+        sizeMb: 93.3,
+        ramMb: 150,
+        blocks: 30,
+        dim: 576,
+        heads: '9 Heads / 3 KV (GQA 3x)',
+        tokenizer: 'GTOK Nativo (SmolLM2 49k)',
+        mobileOptimized: true,
+        arch: 'SmolLM2-135M-Instruct (Q4_0 + Q8_0 tied)'
+      },
       {
         id: 'qwen2_5_0_5b.gaje',
         name: 'qwen2_5_0_5b.gaje',
         title: 'Qwen 2.5 0.5B Instruct',
-        badge: 'Q4_0 ChatML 1.5GB',
-        size_bytes: 1579376328,
-        sizeMb: 1506.2,
-        ramMb: 1800,
+        badge: 'Q4_0 ChatML',
+        size_bytes: 522190848,
+        sizeMb: 498.0,
+        ramMb: 600,
         blocks: 24,
         dim: 896,
         heads: '14 Heads / 2 KV (GQA 7x)',
         tokenizer: 'GTOK Qwen2.5 BPE 152k',
-        mobileOptimized: false,
+        mobileOptimized: true,
         arch: 'Qwen2.5-0.5B-Instruct (Q4_0 + GTOK ChatML)'
       },
       {
-        id: 'max_512_pro.gaje',
-        name: 'max_512_pro.gaje',
-        title: 'GAJE Max Pro 512 (Born D=512)',
-        badge: 'Pro 208MB GTOK',
-        size_bytes: 217894512,
-        sizeMb: 207.8,
-        ramMb: 240,
-        mobileOptimized: true,
-        arch: 'Llama-512-12L (Q2_0 + GTOK)'
+        id: 'gaje_nano_1.5b.gaje',
+        name: 'gaje_nano_1.5b.gaje',
+        title: 'Qwen 2.5 1.5B Instruct',
+        badge: 'Q4_0 1.23GB',
+        size_bytes: 1320702443,
+        sizeMb: 1259.5,
+        ramMb: 1600,
+        blocks: 28,
+        dim: 1536,
+        heads: '12 Heads / 2 KV (GQA 6x)',
+        tokenizer: 'GTOK Qwen2.5 BPE 152k',
+        mobileOptimized: false,
+        arch: 'Qwen2.5-1.5B-Instruct (Q4_0 + Q8_0)'
+      },
+      {
+        id: 'gaje_prime_3b.gaje',
+        name: 'gaje_prime_3b.gaje',
+        title: 'Qwen 2.5 Prime 3B',
+        badge: 'Q4_0 2.24GB',
+        size_bytes: 2405181685,
+        sizeMb: 2293.8,
+        ramMb: 2600,
+        blocks: 36,
+        dim: 2048,
+        heads: '16 Heads / 2 KV (GQA 8x)',
+        tokenizer: 'Qwen2.5 BPE 152k',
+        mobileOptimized: false,
+        arch: 'Qwen2.5-3B (Q4_0)'
       },
       {
         id: 'max.gaje',
         name: 'max.gaje',
-        title: 'GAJE Max (Llama-Born)',
-        badge: 'Insignia 99MB GTOK',
+        title: 'GAJE Max (Experimental Q2_0 Born)',
+        badge: 'Experimental 99MB',
         size_bytes: 104409712,
         sizeMb: 99.6,
         ramMb: 120,
@@ -63,37 +97,22 @@
         heads: '8 Heads / 2 KV (GQA 4x)',
         tokenizer: 'GTOK v1.0 Nativo Incrustado',
         mobileOptimized: true,
-        arch: 'Llama-256-8L (Q2_0 + GTOK)'
+        arch: 'Llama-256-8L (Q2_0 Experimental)'
       },
       {
-        id: 'gaje_pico_135m.flat',
-        name: 'gaje_pico_135m.flat',
-        title: 'SmolLM2 Pico 135M',
-        badge: 'Q4_0 Zero-Copy',
-        size_bytes: 145000000,
-        sizeMb: 138.3,
-        ramMb: 220,
-        blocks: 30,
-        dim: 576,
-        heads: '9 Heads / 3 KV (GQA 3x)',
-        tokenizer: 'HuggingFace BPE (SmolLM2)',
+        id: 'max_512_pro.gaje',
+        name: 'max_512_pro.gaje',
+        title: 'GAJE Max Pro 512 (Experimental Q2_0)',
+        badge: 'Experimental 208MB',
+        size_bytes: 217894512,
+        sizeMb: 207.8,
+        ramMb: 240,
+        blocks: 12,
+        dim: 512,
+        heads: '8 Heads / 2 KV (GQA 4x)',
+        tokenizer: 'GTOK Nativo',
         mobileOptimized: true,
-        arch: 'SmolLM2-135M (Q4_0)'
-      },
-      {
-        id: 'gaje_coder_3b.flat',
-        name: 'gaje_coder_3b.flat',
-        title: 'Qwen 2.5 Coder 3B',
-        badge: 'Q4_0 AVX2',
-        size_bytes: 1950000000,
-        sizeMb: 1860,
-        ramMb: 2400,
-        blocks: 36,
-        dim: 2048,
-        heads: '16 Heads / 2 KV (GQA 8x)',
-        tokenizer: 'Qwen2.5 BPE 152k',
-        mobileOptimized: false,
-        arch: 'Qwen2.5-Coder-3B (Q4_0)'
+        arch: 'Llama-512-12L (Q2_0 Experimental)'
       }
     ],
 
