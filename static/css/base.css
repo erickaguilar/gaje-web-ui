@@ -1542,10 +1542,10 @@ footer:not(.y2k-footer) .mono { color: var(--accent-2); text-decoration: none; f
   transition: all 0.3s ease;
 }
 
-.agpl-badge {
-  background: rgba(255, 69, 58, 0.08);
-  border: 1px solid rgba(255, 69, 58, 0.3);
-  color: var(--red);
+.license-badge {
+  background: rgba(10, 132, 255, 0.10);
+  border: 1px solid rgba(10, 132, 255, 0.35);
+  color: var(--accent);
 }
 
 .y2k-footer-link {
@@ -1635,10 +1635,10 @@ footer:not(.y2k-footer) .mono { color: var(--accent-2); text-decoration: none; f
   border-radius: 0px !important;
 }
 
-[data-theme="light"] .agpl-badge {
-  background: rgba(185, 28, 28, 0.06);
-  border: 1px solid rgba(185, 28, 28, 0.25);
-  color: #b91c1c;
+[data-theme="light"] .license-badge {
+  background: rgba(44, 82, 52, 0.08);
+  border: 1px solid rgba(44, 82, 52, 0.28);
+  color: #2c5234;
 }
 
 [data-theme="light"] .y2k-footer-link {
@@ -1707,10 +1707,10 @@ footer:not(.y2k-footer) .mono { color: var(--accent-2); text-decoration: none; f
   border-radius: 3px !important;
 }
 
-[data-theme="zen"] .agpl-badge {
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  color: #f87171;
+[data-theme="zen"] .license-badge {
+  background: rgba(122, 140, 133, 0.10);
+  border: 1px solid rgba(122, 140, 133, 0.30);
+  color: #9cb1a8;
 }
 
 [data-theme="zen"] .y2k-footer-link {

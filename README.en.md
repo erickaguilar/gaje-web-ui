@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/WebAssembly-SIMD128-0a84ff?style=flat-square&logo=webassembly" alt="WASM SIMD">
   <img src="https://img.shields.io/badge/IndexedDB-GajeHelixDB_v3-5e5ce6?style=flat-square" alt="IndexedDB">
   <img src="https://img.shields.io/badge/Theme-HIG_Apple_%26_Scandinavian-f472b6?style=flat-square" alt="Themes">
-  <img src="https://img.shields.io/badge/License-GNU_AGPL--3.0-ffd60a?style=flat-square" alt="License">
+  <img src="https://img.shields.io/badge/License-Apache--2.0-0a84ff?style=flat-square" alt="License">
 </p>
 
 ---
@@ -149,4 +149,4 @@ The project is pre-configured for instant deployments on Vercel via the included
 
 ## 📄 License
 
-This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** to guarantee software sovereignty, freedom, and open-source availability in both local and networked environments. Refer to the root `LICENSE` file for the complete legal text.
+This project is licensed under the **Apache License, Version 2.0 (`Apache-2.0`)** to enable open, commercial, and Linux Foundation-aligned adoption across local, mobile, and networked environments. Refer to the root `LICENSE` and `NOTICE` files for the complete legal text.

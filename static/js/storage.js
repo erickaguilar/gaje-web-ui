@@ -744,6 +744,97 @@
         }
 
         /**
+         * Valida la cabecera binaria FlatHeaderV2 leyendo únicamente los primeros 4096 bytes
+         * sin duplicar el archivo completo en la memoria JS.
+         */
+        async validateFlatHeaderV2(fileOrBuffer) {
+            let headerBuf;
+            if (fileOrBuffer instanceof ArrayBuffer) {
+                if (fileOrBuffer.byteLength < 4096) {
+                    throw new Error('Archivo demasiado pequeño (< 4096 bytes) para contener FlatHeaderV2.');
+                }
+                headerBuf = fileOrBuffer.slice(0, 4096);
+            } else if (fileOrBuffer && typeof fileOrBuffer.slice === 'function') {
+                if (fileOrBuffer.size < 4096) {
+                    throw new Error('Archivo demasiado pequeño (< 4096 bytes) para contener FlatHeaderV2.');
+                }
+                headerBuf = await fileOrBuffer.slice(0, 4096).arrayBuffer();
+            } else {
+                throw new Error('Entrada no válida para validación FlatHeaderV2.');
+            }
+
+            const bytes = new Uint8Array(headerBuf);
+            const magic = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+            if (magic !== 'GAJE') {
+                throw new Error(`Cabecera inválida: se esperaba magic "GAJE", se encontró "${magic}".`);
+            }
+
+            const dv = new DataView(headerBuf);
+            const version = dv.getUint32(4, true);
+            const numTensors = dv.getUint32(12, true);
+            const groupSize = dv.getUint32(48, true) || 16;
+            const quantCode = dv.getUint32(52, true);
+            const quantNames = ['LegacyCentroids', 'Q4_0', 'Q8_0', 'Q2_0', 'I2_S'];
+            const quantFormat = quantNames[quantCode] || `Unknown(${quantCode})`;
+            const archNEmbd = dv.getUint32(60, true);
+            const archNBlocks = dv.getUint32(72, true);
+            const gtokLen = Number(dv.getBigUint64(88, true));
+
+            return {
+                magic,
+                version,
+                numTensors,
+                groupSize,
+                quantFormat,
+                archNEmbd,
+                archNBlocks,
+                hasGtok: gtokLen > 0,
+                gtokLen
+            };
+        }
+
+        /**
+         * Persiste un File/Blob grande en OPFS por streaming en chunks (4 MB) evitando
+         * duplicar el archivo completo en el heap de JavaScript.
+         */
+        async streamFileToOPFS(name, file, onProgress = null) {
+            if (!navigator.storage || !navigator.storage.getDirectory) {
+                return false;
+            }
+            const CHUNK_BYTES = 4 * 1024 * 1024;
+            try {
+                const root = await navigator.storage.getDirectory();
+                const fileHandle = await root.getFileHandle(name, { create: true });
+                const writable = await fileHandle.createWritable();
+                let offset = 0;
+                try {
+                    while (offset < file.size) {
+                        const end = Math.min(offset + CHUNK_BYTES, file.size);
+                        const chunk = await file.slice(offset, end).arrayBuffer();
+                        await writable.write(chunk);
+                        offset = end;
+                        if (onProgress) {
+                            onProgress({
+                                writtenBytes: offset,
+                                totalBytes: file.size,
+                                pct: Math.min(100, Math.round((offset / Math.max(1, file.size)) * 100))
+                            });
+                        }
+                    }
+                    await writable.close();
+                } catch (writeErr) {
+                    try { await writable.abort(); } catch (_) {}
+                    throw writeErr;
+                }
+                console.log(`📦 [GajeStorage] Modelo ${name} transmitido a OPFS en chunks (${(file.size / 1048576).toFixed(1)} MB).`);
+                return true;
+            } catch (e) {
+                console.warn('[GajeStorage] Falló streaming OPFS en chunks:', e);
+                return false;
+            }
+        }
+
+        /**
          * Obtiene un modelo binario .flat almacenado en caché local (OPFS con fallback a IndexedDB)
          */
         async getCachedModel(name) {

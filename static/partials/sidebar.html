@@ -45,6 +45,37 @@
             <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-search"/></svg>
             <p>No se encontraron coincidencias.</p>
         </div>
+
+        <!-- Mini-panel colapsable de Memoria Soberana .gmem -->
+        <section id="sidebar-memory-panel" class="sidebar-memory-panel" aria-label="Memoria Soberana .gmem">
+            <button type="button" id="sidebar-gmem-toggle" class="sidebar-memory-toggle" aria-expanded="false" aria-controls="sidebar-gmem-body">
+                <span class="sidebar-memory-title">
+                    <svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-database"/></svg>
+                    <span>Memoria .gmem</span>
+                </span>
+                <span class="sidebar-memory-meta">
+                    <span id="sidebar-gmem-mode" class="gmem-mode-pill">Auto</span>
+                    <span id="sidebar-gmem-count" class="sidebar-badge">0</span>
+                    <span class="gmem-chevron" aria-hidden="true">▾</span>
+                </span>
+            </button>
+            <div id="sidebar-gmem-body" class="sidebar-memory-body" hidden>
+                <div class="gmem-add-form">
+                    <input type="text" id="sidebar-gmem-input" class="gmem-input" placeholder="Guardar hecho atómico..." maxlength="512" aria-label="Nuevo hecho para memoria .gmem">
+                    <div class="gmem-add-controls">
+                        <select id="sidebar-gmem-niche" class="gmem-niche-select" aria-label="Nicho de memoria">
+                            <option value="documental">Documental</option>
+                            <option value="episodic">Episódica</option>
+                            <option value="conversational">Conversacional</option>
+                        </select>
+                        <button type="button" id="sidebar-gmem-add-btn" class="gmem-action-btn primary" title="Guardar hecho en .gmem">+ Guardar</button>
+                        <button type="button" id="sidebar-gmem-consolidate-btn" class="gmem-action-btn" title="Consolidar y desduplicar memoria .gmem">Consolidar</button>
+                    </div>
+                </div>
+                <ul id="sidebar-gmem-list" class="gmem-list" role="list"></ul>
+                <p id="sidebar-gmem-empty" class="gmem-empty" style="display: none;">Sin hechos almacenados en .gmem.</p>
+            </div>
+        </section>
     </div>
 
     <!-- Pie del Sidebar: Diagnóstico de Almacenamiento & Acciones -->

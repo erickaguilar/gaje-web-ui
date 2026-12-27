@@ -524,10 +524,10 @@
     border-radius: 3px !important;
 }
 
-[data-theme="zen"] .agpl-badge {
-    background: rgba(239, 68, 68, 0.08) !important;
-    border: 1px solid rgba(239, 68, 68, 0.25) !important;
-    color: #f87171 !important;
+[data-theme="zen"] .license-badge {
+    background: rgba(122, 140, 133, 0.10) !important;
+    border: 1px solid rgba(122, 140, 133, 0.30) !important;
+    color: #9cb1a8 !important;
 }
 
 [data-theme="zen"] .y2k-footer-link {

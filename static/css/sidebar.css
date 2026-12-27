@@ -669,3 +669,263 @@
     background: rgba(255, 255, 255, 0.08);
     color: #e5e2e1;
 }
+
+/* =============================================================================
+   MINI-PANEL DE MEMORIA .GMEM (Compacto, Mobile-First, Tri-Theme)
+   ============================================================================= */
+.sidebar-memory-panel {
+    margin-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 0.55rem;
+}
+
+.sidebar-memory-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 7px;
+    color: var(--text-color, #f4f4f5);
+    font-family: var(--mono, monospace);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.sidebar-memory-toggle:hover {
+    background: rgba(10, 132, 255, 0.1);
+    border-color: rgba(10, 132, 255, 0.35);
+}
+
+.sidebar-memory-title,
+.sidebar-memory-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gmem-mode-pill {
+    font-size: 0.64rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(10, 132, 255, 0.14);
+    color: var(--accent-color, #0a84ff);
+}
+
+.sidebar-memory-toggle[aria-expanded="true"] .gmem-chevron {
+    transform: rotate(180deg);
+}
+
+.sidebar-memory-body {
+    margin-top: 0.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.sidebar-memory-body[hidden] {
+    display: none;
+}
+
+.gmem-add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.gmem-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.42rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(0, 0, 0, 0.35);
+    color: #f4f4f5;
+    font-size: 0.76rem;
+}
+
+.gmem-add-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.gmem-niche-select {
+    flex: 1;
+    min-width: 0;
+    padding: 0.34rem 0.35rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(0, 0, 0, 0.4);
+    color: #d4d4d8;
+    font-size: 0.7rem;
+}
+
+.gmem-action-btn {
+    padding: 0.34rem 0.5rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e4e4e7;
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    touch-action: manipulation;
+}
+
+.gmem-action-btn.primary {
+    background: rgba(10, 132, 255, 0.22);
+    border-color: rgba(10, 132, 255, 0.45);
+    color: #ffffff;
+}
+
+.gmem-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.gmem-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0.4rem 0.5rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.gmem-item-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.gmem-niche-tag {
+    font-family: var(--mono, monospace);
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    color: #22d3ee;
+}
+
+.gmem-item-text {
+    font-size: 0.74rem;
+    line-height: 1.3;
+    color: #e4e4e7;
+    word-break: break-word;
+}
+
+.gmem-delete-btn {
+    background: transparent;
+    border: none;
+    color: #a1a1aa;
+    cursor: pointer;
+    font-size: 0.78rem;
+    padding: 2px 5px;
+    flex-shrink: 0;
+}
+
+.gmem-delete-btn:hover {
+    color: #ff453a;
+}
+
+.gmem-empty {
+    margin: 0.25rem 0;
+    font-size: 0.72rem;
+    color: #71717a;
+    text-align: center;
+}
+
+/* Tri-Theme Light (0px radius) */
+[data-theme="light"] .sidebar-memory-panel {
+    border-top-color: rgba(44, 82, 52, 0.14);
+}
+
+[data-theme="light"] .sidebar-memory-toggle,
+[data-theme="light"] .gmem-mode-pill,
+[data-theme="light"] .gmem-input,
+[data-theme="light"] .gmem-niche-select,
+[data-theme="light"] .gmem-action-btn,
+[data-theme="light"] .gmem-item {
+    border-radius: 0px !important;
+}
+
+[data-theme="light"] .sidebar-memory-toggle {
+    background: #ffffff;
+    border-color: rgba(44, 82, 52, 0.2);
+    color: #2c3539;
+}
+
+[data-theme="light"] .gmem-mode-pill {
+    background: rgba(44, 82, 52, 0.1);
+    color: #2c5234;
+}
+
+[data-theme="light"] .gmem-input,
+[data-theme="light"] .gmem-niche-select,
+[data-theme="light"] .gmem-item {
+    background: #ffffff;
+    border-color: rgba(44, 82, 52, 0.18);
+    color: #2c3539;
+}
+
+[data-theme="light"] .gmem-action-btn {
+    background: #f6f5f3;
+    border-color: rgba(44, 82, 52, 0.22);
+    color: #2c3539;
+}
+
+[data-theme="light"] .gmem-action-btn.primary {
+    background: #2c5234;
+    border-color: #2c5234;
+    color: #ffffff;
+}
+
+[data-theme="light"] .gmem-niche-tag {
+    color: #2c5234;
+}
+
+[data-theme="light"] .gmem-item-text {
+    color: #2c3539;
+}
+
+/* Tri-Theme Zen (E-Ink) */
+[data-theme="zen"] .sidebar-memory-panel {
+    border-top-color: #2d2c2c;
+}
+
+[data-theme="zen"] .sidebar-memory-toggle,
+[data-theme="zen"] .gmem-input,
+[data-theme="zen"] .gmem-niche-select,
+[data-theme="zen"] .gmem-action-btn,
+[data-theme="zen"] .gmem-item {
+    background: #1a1919;
+    border-color: #2d2c2c;
+    color: #e5e2e1;
+}
+
+[data-theme="zen"] .gmem-mode-pill,
+[data-theme="zen"] .gmem-niche-tag {
+    background: rgba(122, 140, 133, 0.15);
+    color: #7a8c85;
+}
+
+[data-theme="zen"] .gmem-action-btn.primary {
+    background: #242323;
+    border-color: #7a8c85;
+    color: #e5e2e1;
+}

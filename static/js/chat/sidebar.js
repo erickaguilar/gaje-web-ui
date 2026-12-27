@@ -10,6 +10,8 @@ window.ChatSidebarController = {
     activeSessionId: 'default',
     searchQuery: '',
     editingSessionId: null,
+    gmemExpanded: false,
+    gmemSource: 'local',
 
     async init() {
         const drawer = document.getElementById('chat-sidebar-drawer');
@@ -129,6 +131,45 @@ window.ChatSidebarController = {
                 }
             }
         });
+
+        // Mini-panel de Memoria .gmem
+        const gmemToggle = document.getElementById('sidebar-gmem-toggle');
+        const gmemAddBtn = document.getElementById('sidebar-gmem-add-btn');
+        const gmemInput = document.getElementById('sidebar-gmem-input');
+        const gmemConsolidateBtn = document.getElementById('sidebar-gmem-consolidate-btn');
+
+        if (gmemToggle) {
+            gmemToggle.addEventListener('click', () => {
+                this.gmemExpanded = !this.gmemExpanded;
+                const body = document.getElementById('sidebar-gmem-body');
+                gmemToggle.setAttribute('aria-expanded', String(this.gmemExpanded));
+                if (body) {
+                    if (this.gmemExpanded) {
+                        body.removeAttribute('hidden');
+                        this.loadMemoryPanel();
+                    } else {
+                        body.setAttribute('hidden', '');
+                    }
+                }
+            });
+        }
+
+        if (gmemAddBtn) {
+            gmemAddBtn.addEventListener('click', () => this.addMemoryFact());
+        }
+
+        if (gmemInput) {
+            gmemInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.addMemoryFact();
+                }
+            });
+        }
+
+        if (gmemConsolidateBtn) {
+            gmemConsolidateBtn.addEventListener('click', () => this.consolidateMemory());
+        }
     },
 
     clearSearch() {
@@ -159,6 +200,7 @@ window.ChatSidebarController = {
         drawer.classList.add('open');
         if (backdrop) backdrop.classList.add('active');
         this.renderSessions();
+        this.loadMemoryPanel();
 
         const searchInput = document.getElementById('sidebar-search-input');
         if (searchInput && window.innerWidth > 600) {
@@ -473,5 +515,186 @@ window.ChatSidebarController = {
         } catch (e) {
             console.warn('[Sidebar] Error eliminando sesión:', e);
         }
+    },
+
+    _isNativeMemoryAvailable() {
+        const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        return isLocalHost && window.ChatState?.engineMode === 'native';
+    },
+
+    _getLocalFacts() {
+        try {
+            const raw = localStorage.getItem('gaje_local_gmem_facts');
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
+        }
+    },
+
+    _saveLocalFacts(facts) {
+        try {
+            localStorage.setItem('gaje_local_gmem_facts', JSON.stringify(facts));
+        } catch (_) {}
+    },
+
+    async loadMemoryPanel() {
+        const countEl = document.getElementById('sidebar-gmem-count');
+        const modeEl = document.getElementById('sidebar-gmem-mode');
+        const listEl = document.getElementById('sidebar-gmem-list');
+        const emptyEl = document.getElementById('sidebar-gmem-empty');
+        if (!listEl) return;
+
+        let entries = [];
+        let total = 0;
+        let modeLabel = 'Local';
+        this.gmemSource = 'local';
+
+        if (this._isNativeMemoryAvailable()) {
+            try {
+                const res = await fetch('/api/memory');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.status !== 'none') {
+                        this.gmemSource = 'native';
+                        modeLabel = 'Nativo';
+                        total = data.total_facts || 0;
+                        if (Array.isArray(data.entries)) {
+                            entries = data.entries;
+                        } else if (Array.isArray(data.sample_facts)) {
+                            entries = data.sample_facts.map((t, idx) => ({
+                                id: idx + 1,
+                                niche: 'documental',
+                                text: t
+                            }));
+                        }
+                    }
+                }
+            } catch (err) {
+                console.debug('[Sidebar .gmem] Fallback a memoria local:', err);
+            }
+        }
+
+        if (this.gmemSource === 'local') {
+            entries = this._getLocalFacts();
+            total = entries.length;
+            modeLabel = 'IndexedDB';
+        }
+
+        if (countEl) countEl.textContent = String(total);
+        if (modeEl) modeEl.textContent = modeLabel;
+
+        if (!entries.length) {
+            listEl.innerHTML = '';
+            if (emptyEl) emptyEl.style.display = 'block';
+            return;
+        }
+
+        if (emptyEl) emptyEl.style.display = 'none';
+        const esc = (s) => (window.ChatUtils?.escapeHtml ? window.ChatUtils.escapeHtml(s) : String(s).replace(/[<>&"]/g, ''));
+        listEl.innerHTML = entries.map((item) => {
+            const niche = esc(item.niche || 'documental');
+            const text = esc(item.text || '');
+            const idNum = Number(item.id);
+            return `
+                <li class="gmem-item" data-fact-id="${idNum}" data-fact-niche="${niche}">
+                    <div class="gmem-item-body">
+                        <span class="gmem-niche-tag">${niche}</span>
+                        <span class="gmem-item-text">${text}</span>
+                    </div>
+                    <button type="button" class="gmem-delete-btn" onclick="window.ChatSidebarController.deleteMemoryFact(${idNum}, '${niche}')" title="Eliminar recuerdo" aria-label="Eliminar recuerdo">✕</button>
+                </li>
+            `;
+        }).join('');
+    },
+
+    async addMemoryFact() {
+        const input = document.getElementById('sidebar-gmem-input');
+        const nicheSelect = document.getElementById('sidebar-gmem-niche');
+        if (!input) return;
+
+        const text = (input.value || '').trim();
+        const niche = nicheSelect ? nicheSelect.value : 'documental';
+        if (!text) return;
+
+        if (this._isNativeMemoryAvailable()) {
+            try {
+                const res = await fetch('/api/memory/remember', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, niche })
+                });
+                if (res.ok) {
+                    input.value = '';
+                    await this.loadMemoryPanel();
+                    window.ChatUtils?.showToast('Hecho guardado en memoria nativa .gmem.', 'success', 2400);
+                    return;
+                }
+            } catch (err) {
+                console.warn('[Sidebar .gmem] Error POST /api/memory/remember, usando fallback local:', err);
+            }
+        }
+
+        const facts = this._getLocalFacts();
+        const nextId = facts.reduce((max, f) => Math.max(max, Number(f.id) || 0), 0) + 1;
+        facts.unshift({ id: nextId, niche, text, savedAt: Date.now() });
+        this._saveLocalFacts(facts);
+        input.value = '';
+        await this.loadMemoryPanel();
+        window.ChatUtils?.showToast('Hecho guardado en memoria local .gmem.', 'success', 2400);
+    },
+
+    async deleteMemoryFact(id, niche) {
+        if (this.gmemSource === 'native') {
+            try {
+                const res = await fetch('/api/memory/entry', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: Number(id), niche })
+                });
+                if (res.ok) {
+                    await this.loadMemoryPanel();
+                    window.ChatUtils?.showToast('Recuerdo eliminado de .gmem.', 'info', 2200);
+                    return;
+                }
+            } catch (err) {
+                console.warn('[Sidebar .gmem] Error DELETE /api/memory/entry:', err);
+            }
+        }
+
+        const facts = this._getLocalFacts().filter((f) => Number(f.id) !== Number(id));
+        this._saveLocalFacts(facts);
+        await this.loadMemoryPanel();
+        window.ChatUtils?.showToast('Recuerdo eliminado.', 'info', 2200);
+    },
+
+    async consolidateMemory() {
+        if (this.gmemSource === 'native') {
+            try {
+                const res = await fetch('/api/memory/consolidate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ dedup_threshold: 0.97 })
+                });
+                if (res.ok) {
+                    await this.loadMemoryPanel();
+                    window.ChatUtils?.showToast('Memoria .gmem consolidada y desduplicada.', 'success', 2600);
+                    return;
+                }
+            } catch (err) {
+                console.warn('[Sidebar .gmem] Error POST /api/memory/consolidate:', err);
+            }
+        }
+
+        const seen = new Set();
+        const deduped = this._getLocalFacts().filter((f) => {
+            const key = `${f.niche}:${(f.text || '').trim().toLowerCase()}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+        this._saveLocalFacts(deduped);
+        await this.loadMemoryPanel();
+        window.ChatUtils?.showToast('Memoria local consolidada.', 'success', 2400);
     }
 };

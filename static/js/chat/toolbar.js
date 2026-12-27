@@ -616,11 +616,29 @@ window.ChatToolbarController = {
         window.ChatComposerController?.addMessage(`📂 Cargando modelo local ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)...`, 'system');
 
         try {
-            const buffer = await file.arrayBuffer();
             const modelName = file.name;
 
-            // 1. Guardar en almacenamiento local (OPFS / IndexedDB) para persistencia instantánea
-            if (window.GajeDB && typeof window.GajeDB.saveCachedModel === 'function') {
+            // 0. Validar cabecera binaria FlatHeaderV2 en los primeros 4 KB antes de cargar
+            let headerMeta = null;
+            if (window.GajeDB && typeof window.GajeDB.validateFlatHeaderV2 === 'function') {
+                headerMeta = await window.GajeDB.validateFlatHeaderV2(file);
+                const gtokLabel = headerMeta.hasGtok ? 'GTOK incrustado' : 'sin GTOK';
+                window.ChatComposerController?.addMessage(
+                    `✅ FlatHeaderV2 válido: ${headerMeta.quantFormat} · ${headerMeta.archNBlocks}L · D=${headerMeta.archNEmbd} · ${headerMeta.numTensors} tensores (${gtokLabel}).`,
+                    'system'
+                );
+            }
+
+            // 1. Persistir archivo grande en OPFS en chunks (sin duplicar en memoria JS)
+            let streamedToOpfs = false;
+            if (window.GajeDB && typeof window.GajeDB.streamFileToOPFS === 'function') {
+                streamedToOpfs = await window.GajeDB.streamFileToOPFS(modelName, file);
+            }
+
+            // 2. Leer buffer una sola vez y transferirlo zero-copy (Transferable) al Web Worker
+            const buffer = await file.arrayBuffer();
+
+            if (!streamedToOpfs && window.GajeDB && typeof window.GajeDB.saveCachedModel === 'function') {
                 await window.GajeDB.saveCachedModel(modelName, buffer);
             }
 
