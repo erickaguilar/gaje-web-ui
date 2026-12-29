@@ -258,12 +258,14 @@
         console.log('[GAJE-PWA] Service Worker no registrado:', err);
       });
 
+      var hadController = Boolean(navigator.serviceWorker.controller);
       var refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (!refreshing) {
+        if (hadController && !refreshing) {
           refreshing = true;
           window.location.reload();
         }
+        hadController = true;
       });
     }
 
