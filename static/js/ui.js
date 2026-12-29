@@ -116,7 +116,12 @@
     }
   }
 
-  /* ── Header Y2K compartido (parcial) ── */
+  /* ── Header Y2K unificado (parcial único) ── */
+  var resolveHeaderReady = null;
+  var headerReadyPromise = new Promise(function (resolve) {
+    resolveHeaderReady = resolve;
+  });
+
   function initHeaderMenu(host) {
     var menuBtn = host.querySelector('#y2k-menu-btn');
     var dropdown = host.querySelector('#y2k-menu-dropdown');
@@ -125,6 +130,12 @@
     menuBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       var isOpen = dropdown.classList.contains('open');
+      // Cerrar el menú de herramientas del chat si estaba abierto para evitar solapamiento
+      var chatDropdown = host.querySelector('#chat-actions-dropdown');
+      var chatMenuBtn = host.querySelector('#chat-overflow-menu-btn');
+      if (chatDropdown) chatDropdown.setAttribute('hidden', '');
+      if (chatMenuBtn) chatMenuBtn.setAttribute('aria-expanded', 'false');
+
       if (isOpen) {
         dropdown.classList.remove('open');
         menuBtn.setAttribute('aria-expanded', 'false');
@@ -144,9 +155,12 @@
 
   function initHeader() {
     var host = document.getElementById('gaje-header');
-    if (!host) return;
+    if (!host) {
+      if (resolveHeaderReady) resolveHeaderReady();
+      return headerReadyPromise;
+    }
     var url = window.GAJE_CONFIG ? window.GAJE_CONFIG.assetUrl('static/partials/header.html') : 'static/partials/header.html';
-    fetch(url)
+    return fetch(url)
       .then(function (r) { return r.text(); })
       .then(function (html) {
         host.innerHTML = html;
@@ -168,8 +182,12 @@
         initHeaderMenu(host);
         initTheme();
         updateVersionLabels();
+        if (resolveHeaderReady) resolveHeaderReady(host);
       })
-      .catch(function (e) { console.warn('No se pudo cargar header parcial:', e); });
+      .catch(function (e) {
+        console.warn('No se pudo cargar header parcial:', e);
+        if (resolveHeaderReady) resolveHeaderReady(null);
+      });
   }
 
   /* ── Footer Y2K compartido (parcial) ── */
@@ -187,21 +205,9 @@
       .catch(function (e) { console.warn('No se pudo cargar footer parcial:', e); });
   }
 
-  /* ── Chat Toolbar compartida (parcial) ── */
+  /* ── Chat Toolbar unificada dentro de header.html (compatibilidad retroactiva) ── */
   function initChatToolbar() {
-    var host = document.getElementById('chat-toolbar');
-    if (!host || host.children.length) return Promise.resolve();
-    var url = window.GAJE_CONFIG ? window.GAJE_CONFIG.assetUrl('static/partials/chat_toolbar.html') : 'static/partials/chat_toolbar.html';
-    return fetch(url)
-      .then(function (r) { return r.text(); })
-      .then(function (html) {
-        host.innerHTML = html;
-        updateVersionLabels();
-        if (global.GajeChat && typeof global.GajeChat.reloadToolbar === 'function') {
-          global.GajeChat.reloadToolbar();
-        }
-      })
-      .catch(function (e) { console.warn('No se pudo cargar toolbar parcial:', e); });
+    return headerReadyPromise;
   }
 
   /* ── PWA & Instalación / Actualización como Aplicación Nativa ── */
@@ -366,6 +372,7 @@
   }
 
   global.GajeUI = {
+    headerReady: headerReadyPromise,
     initReveal: initReveal,
     initTheme: initTheme,
     initCopyButtons: initCopyButtons,

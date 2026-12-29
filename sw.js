@@ -41,7 +41,6 @@ const STATIC_ASSETS = [
   `/static/js/chat/composer.js?v=${VERSION}`,
   `/static/js/chat/index.js?v=${VERSION}`,
   `/static/js/wasm_worker.js?v=${VERSION}`,
-  `/static/partials/chat_toolbar.html?v=${VERSION}`,
   `/static/partials/chat_input.html?v=${VERSION}`,
   `/static/partials/chat_starters.html?v=${VERSION}`,
   `/static/partials/sidebar.html?v=${VERSION}`,

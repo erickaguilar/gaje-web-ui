@@ -83,9 +83,8 @@ web_ui/
 │   │   ├── y2k-light.css       # Tema claro Scandinavian Lab Notebook
 │   │   └── y2k-zen.css         # Tema Zen E-Ink Minimalist
 │   ├── partials/
-│   │   ├── header.html         # Barra de navegación superior y acciones PWA
-│   │   ├── sidebar.html        # Historial y gestión de sesiones
-│   │   ├── chat_toolbar.html   # Toolbar con selector de modelo y estado
+│   │   ├── header.html         # Header unificado (marca, historial, modelo/motor, PWA y temas)
+│   │   ├── sidebar.html        # Historial, gestión de sesiones y memoria .gmem
 │   │   ├── chat_starters.html  # Sugerencias iniciales de conversación
 │   │   ├── chat_input.html     # Composer de entrada y acciones
 │   │   └── footer.html         # Pie de página interactivo

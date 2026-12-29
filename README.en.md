@@ -83,9 +83,8 @@ web_ui/
 │   │   ├── y2k-light.css       # Scandinavian lab notebook light theme styles
 │   │   └── y2k-zen.css         # E-Ink technical minimalist theme styles
 │   ├── partials/
-│   │   ├── header.html         # Top navigation bar and PWA actions
-│   │   ├── sidebar.html        # Session history drawer
-│   │   ├── chat_toolbar.html   # Toolbar with model picker and runtime status
+│   │   ├── header.html         # Unified header (brand, history, model/engine picker, PWA & themes)
+│   │   ├── sidebar.html        # Session history drawer & .gmem memory panel
 │   │   ├── chat_starters.html  # Quick prompt starters
 │   │   ├── chat_input.html     # Chat composer and actions
 │   │   └── footer.html         # Interactive footer

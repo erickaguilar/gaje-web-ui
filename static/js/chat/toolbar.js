@@ -4,19 +4,14 @@
    ============================================================================= */
 
 window.ChatToolbarController = {
+    _elementsBound: false,
+
     async init() {
-        const host = document.getElementById('chat-toolbar');
-        if (host && !host.children.length) {
-            try {
-                const url = window.GAJE_CONFIG ? window.GAJE_CONFIG.assetUrl('static/partials/chat_toolbar.html') : 'static/partials/chat_toolbar.html?v=1.7.4';
-                const res = await fetch(url);
-                if (res.ok) {
-                    const html = await res.text();
-                    host.innerHTML = html;
-                }
-            } catch (err) {
-                console.warn('No se pudo cargar parcial chat_toolbar.html:', err);
-            }
+        // Los controles del chat viven unificados dentro de #gaje-header (header.html)
+        if (window.GajeUI && window.GajeUI.headerReady) {
+            await window.GajeUI.headerReady;
+        } else if (!document.getElementById('chat-overflow-menu-btn')) {
+            await new Promise((resolve) => setTimeout(resolve, 60));
         }
         this.bindElements();
         const autoLoadEnabled = await this.loadEnvInfo();
@@ -37,7 +32,12 @@ window.ChatToolbarController = {
     },
 
     bindElements() {
+        if (this._elementsBound) return;
         const appContainer = document.querySelector('.app-container');
+        if (!document.getElementById('chat-overflow-menu-btn') && !document.getElementById('model-select')) {
+            return;
+        }
+        this._elementsBound = true;
 
         // Botones de control de ventana estilo macOS (Traffic lights)
         const btnClose = document.getElementById('win-btn-close');
@@ -133,6 +133,12 @@ window.ChatToolbarController = {
         if (menuBtn && menuDropdown) {
             menuBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                // Cerrar menú principal si estaba abierto para evitar solapamiento en el header unificado
+                const navDropdown = document.getElementById('y2k-menu-dropdown');
+                const navBtn = document.getElementById('y2k-menu-btn');
+                if (navDropdown) navDropdown.classList.remove('open');
+                if (navBtn) navBtn.setAttribute('aria-expanded', 'false');
+
                 const isHidden = menuDropdown.hasAttribute('hidden');
                 if (isHidden) {
                     menuDropdown.removeAttribute('hidden');

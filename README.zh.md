@@ -83,9 +83,8 @@ web_ui/
 │   │   ├── y2k-light.css       # 斯堪的纳维亚实验笔记浅色主题
 │   │   └── y2k-zen.css         # E-Ink 电子墨水屏极简主题
 │   ├── partials/
-│   │   ├── header.html         # 顶部导航栏与 PWA 操作项
-│   │   ├── sidebar.html        # 会话历史侧边栏
-│   │   ├── chat_toolbar.html   # 工具栏与模型选择器
+│   │   ├── header.html         # 统一顶部导航栏（品牌、历史、模型/引擎选择、PWA 与主题）
+│   │   ├── sidebar.html        # 会话历史侧边栏与 .gmem 记忆面板
 │   │   ├── chat_starters.html  # 快捷开场提示词
 │   │   ├── chat_input.html     # 聊天输入框与操作栏
 │   │   └── footer.html         # 交互式底部栏

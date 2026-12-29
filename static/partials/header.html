@@ -1,58 +1,164 @@
 <div class="wrap">
-  <a class="y2k-brand" href="index.html" aria-label="GAJE">
-    <span class="y2k-brand-badge">
-      <img class="y2k-brand-icon" src="static/icons/gaje-icon.svg" alt="" width="26" height="26" aria-hidden="true">
-      <span class="brand-sparkle" aria-hidden="true">✦</span>
-    </span>
-    <svg class="y2k-brand-text" viewBox="0 0 76 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <!-- G -->
-      <path d="M 16,3 H 6 A 3,3 0 0 0 3,6 V 14 A 3,3 0 0 0 6,17 H 16 A 3,3 0 0 0 19,14 V 11 H 13" />
-      <!-- A -->
-      <path d="M 24,17 V 6 A 3,3 0 0 1 27,3 H 31 A 3,3 0 0 1 34,6 V 17 M 24,11 H 34" />
-      <!-- J -->
-      <path d="M 40,3 H 46 V 14 A 3,3 0 0 1 43,17 H 39" />
-      <!-- E -->
-      <path d="M 59,3 H 51 V 17 H 59 M 51,10 H 57" />
-      <!-- _ (Cursor parpadeante) -->
-      <path class="brand-underscore" d="M 65,17 H 73" />
-    </svg>
-    <span class="visually-hidden">GAJE</span>
-  </a>
+  <div class="y2k-header-left">
+    <!-- Controles de ventana estilo macOS (Desktop) -->
+    <div class="chat-window-mac-dots" aria-label="Controles de ventana">
+      <button type="button" class="traffic-dot dot-close" id="win-btn-close" data-tooltip="Borrar conversación y reiniciar" aria-label="Borrar conversación y reiniciar"></button>
+      <button type="button" class="traffic-dot dot-min" id="win-btn-min" data-tooltip="Minimizar / Restaurar Ventana" aria-label="Minimizar / Restaurar Ventana"></button>
+      <button type="button" class="traffic-dot dot-max" id="win-btn-max" data-tooltip="Pantalla Completa (Maximizar)" aria-label="Maximizar Ventana"></button>
+    </div>
+
+    <a class="y2k-brand" href="index.html" aria-label="GAJE">
+      <span class="y2k-brand-badge">
+        <img class="y2k-brand-icon" src="static/icons/gaje-icon.svg" alt="" width="26" height="26" aria-hidden="true">
+        <span class="brand-sparkle" aria-hidden="true">✦</span>
+      </span>
+      <svg class="y2k-brand-text" viewBox="0 0 76 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <!-- G -->
+        <path d="M 16,3 H 6 A 3,3 0 0 0 3,6 V 14 A 3,3 0 0 0 6,17 H 16 A 3,3 0 0 0 19,14 V 11 H 13" />
+        <!-- A -->
+        <path d="M 24,17 V 6 A 3,3 0 0 1 27,3 H 31 A 3,3 0 0 1 34,6 V 17 M 24,11 H 34" />
+        <!-- J -->
+        <path d="M 40,3 H 46 V 14 A 3,3 0 0 1 43,17 H 39" />
+        <!-- E -->
+        <path d="M 59,3 H 51 V 17 H 59 M 51,10 H 57" />
+        <!-- _ (Cursor parpadeante) -->
+        <path class="brand-underscore" d="M 65,17 H 73" />
+      </svg>
+      <span class="visually-hidden">GAJE</span>
+    </a>
+  </div>
 
   <div class="y2k-header-actions">
+    <!-- Historial de Conversaciones & Memoria .gmem -->
+    <button type="button" id="y2k-open-sidebar-btn" class="chat-header-icon-btn chat-sidebar-toggle-btn" onclick="if(window.ChatSidebarController) window.ChatSidebarController.toggle();" data-tooltip="Historial y Memoria .gmem" aria-label="Abrir Historial de Conversaciones">
+      <svg class="y2k-icon" aria-hidden="true"><use href="static/icons/y2k/sprite.svg#i-chat"/></svg>
+      <span class="chat-sidebar-btn-label">Historial</span>
+      <span id="sidebar-toolbar-badge" class="sidebar-count-pill" style="display:none;">0</span>
+    </button>
+
+    <!-- Herramientas, Modelo y Motor (•••) -->
+    <div class="chat-overflow-menu-container">
+      <button type="button" id="chat-overflow-menu-btn" class="chat-header-icon-btn" aria-haspopup="true" aria-expanded="false" data-tooltip="Modelo, Motor y Acciones" data-tooltip-pos="left" aria-label="Más opciones del chat">
+        <svg class="y2k-icon" aria-hidden="true"><use href="static/icons/y2k/sprite.svg#i-dots"/></svg>
+      </button>
+
+      <!-- Dropdown flotante Apple HIG / Scandinavian con Modelo, Motor, Historial & Memoria -->
+      <div id="chat-actions-dropdown" class="chat-menu-dropdown" role="menu" hidden>
+        <!-- 1. Selector de Modelo Activo y Motor de Ejecución -->
+        <div class="menu-section-label">Organismo y Motor</div>
+        <div class="menu-config-card">
+          <!-- Bloque Modelo -->
+          <div class="config-stacked-block">
+            <div class="config-stacked-header">
+              <label for="model-select" class="config-stacked-label">
+                <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-dna"/></svg>
+                <span>Organismo / Modelo</span>
+              </label>
+              <button type="button" id="model-toggle-btn" class="model-status-btn active" data-tooltip="Alternar estado (Activo / En pausa)" aria-label="Alternar Estado del Modelo">
+                <span class="status-dot-led"></span>
+                <span id="model-toggle-text">Activo</span>
+              </button>
+            </div>
+            <div class="config-stacked-control">
+              <select id="model-select" class="menu-stacked-select header-model-dropdown" aria-label="Seleccionar Modelo">
+                <option value="smollm2_135m.gaje" selected>SmolLM2 Pico 135M · [Q4_0 + Q8_0 · 93MB]</option>
+                <option value="max_512_pro.gaje">GAJE Max Pro 512 · [208MB D=512]</option>
+                <option value="max.gaje">GAJE Max · [Insignia 99MB GTOK]</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Bloque Motor -->
+          <div class="config-stacked-block">
+            <div class="config-stacked-header">
+              <label for="engine-mode-select" class="config-stacked-label">
+                <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-bolt"/></svg>
+                <span>Motor de Inferencia</span>
+              </label>
+            </div>
+            <div class="config-stacked-control">
+              <select id="engine-mode-select" class="menu-stacked-select" aria-label="Modo de Ejecución">
+                <option value="native" selected>Servidor (Nativo Rust AVX2 / Cloud)</option>
+                <option value="wasm">Navegador (WASM In-Browser / Offline)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Bloque Temperatura -->
+          <div class="config-stacked-block">
+            <div class="config-stacked-header">
+              <label for="temperature-slider" class="config-stacked-label">
+                <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-sparkle"/></svg>
+                <span>Temperatura (<span id="temperature-val">0.3</span>)</span>
+              </label>
+            </div>
+            <div class="config-stacked-control" style="display: flex; align-items: center; gap: 8px;">
+              <input type="range" id="temperature-slider" min="0.0" max="1.0" step="0.05" value="0.3" class="menu-stacked-slider" aria-label="Ajustar Temperatura" style="flex: 1; accent-color: var(--accent, #0a84ff); cursor: pointer;">
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-divider"></div>
+
+        <!-- 2. Conversación -->
+        <div class="menu-section-label">Conversación</div>
+        <button type="button" id="export-log-btn" class="chat-menu-item" role="menuitem" data-tooltip="Generar y descargar reporte de auditoría en Markdown (.md)">
+          <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-docs"/></svg>
+          <span>Exportar Bitácora (.md)</span>
+        </button>
+
+        <button type="button" id="clear-history-btn" class="chat-menu-item danger" role="menuitem" data-tooltip="Borrar todos los mensajes del chat y reiniciar memoria">
+          <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-trash"/></svg>
+          <span>Borrar Historial</span>
+        </button>
+
+        <div class="menu-divider"></div>
+
+        <!-- 3. Gestión de Memoria y Pesos -->
+        <div class="menu-section-label">Gestión de Memoria</div>
+        <button type="button" id="load-local-flat-btn" class="chat-menu-item" role="menuitem" data-tooltip="Cargar e inferir un archivo binario genómico .gaje desde tu disco local">
+          <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-import"/></svg>
+          <span>Cargar Modelo .gaje Local...</span>
+        </button>
+        <input type="file" id="local-flat-file-input" accept=".gaje,.flat" style="display: none;">
+
+        <button type="button" id="unload-model-btn" class="chat-menu-item warning" role="menuitem" data-tooltip="Desasignar tensores y reducir el consumo de RAM a 0 MB (reposo)">
+          <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-unload"/></svg>
+          <span>Liberar Memoria RAM</span>
+        </button>
+
+        <button type="button" id="stop-all-models-btn" class="chat-menu-item danger" role="menuitem" data-tooltip="Parada de emergencia: Abortar inferencia activa, apagar workers y purgar la memoria RAM">
+          <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-stop"/></svg>
+          <span>Detener Todos los Modelos</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Enlace Directo a GitHub -->
     <a class="y2k-github-icon-btn" href="https://github.com/erickaguilar/gaje-semantic-compression" target="_blank" rel="noopener" data-tooltip="Repositorio de GitHub" data-tooltip-pos="left" aria-label="Repositorio de GitHub">
       <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-github"/></svg>
     </a>
 
     <!-- Botón Menú Hamburguesa Unificado (Móvil y PC) -->
-    <button id="y2k-menu-btn" class="y2k-menu-btn" data-tooltip="Menú de Navegación" data-tooltip-pos="left" aria-label="Abrir Menú de Navegación" aria-expanded="false">
+    <button type="button" id="y2k-menu-btn" class="y2k-menu-btn" data-tooltip="Menú y Temas" data-tooltip-pos="left" aria-label="Abrir Menú de Navegación" aria-expanded="false">
       <svg class="y2k-icon y2k-menu-icon"><use href="static/icons/y2k/sprite.svg#i-menu"/></svg>
     </button>
 
     <!-- Panel del Menú Desplegable (Móvil y PC) -->
     <div id="y2k-menu-dropdown" class="y2k-menu-dropdown">
-      <nav class="y2k-dropdown-nav" aria-label="Navegación del menú">
-        <button id="pwa-update-mobile-btn" class="y2k-dropdown-item pwa-update-btn" style="display: none; text-align: left; background: rgba(48, 209, 88, 0.1); border: 1px solid #30d158; width: 100%; cursor: pointer; border-radius: 6px; margin-bottom: 6px;">
+      <nav class="y2k-dropdown-nav" aria-label="Acciones de aplicación">
+        <button type="button" id="pwa-update-mobile-btn" class="y2k-dropdown-item pwa-update-btn" style="display: none; text-align: left; background: rgba(48, 209, 88, 0.1); border: 1px solid #30d158; width: 100%; cursor: pointer; border-radius: 6px; margin-bottom: 6px;">
           <svg class="y2k-icon" style="color: #30d158;"><use href="static/icons/y2k/sprite.svg#i-refresh"/></svg>
           <span style="font-weight: 700; color: #30d158;">🔄 Actualizar App (Nueva Versión)</span>
         </button>
-        <a href="index.html" class="y2k-dropdown-item">
-          <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-chat"/></svg>
-          <span>Chat Sandbox</span>
-        </a>
-        <button type="button" id="header-open-sidebar-btn" onclick="if(window.ChatSidebarController) { window.ChatSidebarController.toggle(); const dd = document.getElementById('y2k-menu-dropdown'); if(dd) dd.classList.remove('open'); }" class="y2k-dropdown-item" style="text-align: left; background: none; border: none; width: 100%; cursor: pointer;">
-          <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-chat"/></svg>
-          <span>Historial & Sesiones</span>
-        </button>
-        <button id="pwa-install-btn" class="y2k-dropdown-item pwa-install-btn" style="text-align: left; background: none; border: none; width: 100%; cursor: pointer;">
+        <button type="button" id="pwa-install-btn" class="y2k-dropdown-item pwa-install-btn" style="text-align: left; background: none; border: none; width: 100%; cursor: pointer;">
           <svg class="y2k-icon" style="color: var(--accent);"><use href="static/icons/y2k/sprite.svg#i-install"/></svg>
           <span style="font-weight: 600; color: var(--accent);">Instalar Aplicación (PWA)</span>
         </button>
       </nav>
       <div class="y2k-dropdown-divider"></div>
       <div class="y2k-dropdown-footer">
-        <span class="y2k-menu-label">TEMA & INTERFAZ</span>
+        <span class="y2k-menu-label">TEMA &amp; INTERFAZ</span>
         <div class="y2k-theme-selector" role="radiogroup" aria-label="Seleccionar tema visual">
           <button type="button" class="y2k-theme-opt-btn" data-theme-val="dark" role="radio" aria-checked="false" data-tooltip="Cyberpunk / Apple HIG">
             <svg class="y2k-icon"><use href="static/icons/y2k/sprite.svg#i-moon"/></svg>

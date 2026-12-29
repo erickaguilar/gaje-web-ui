@@ -186,7 +186,8 @@
 }
 
 [data-theme="zen"] .y2k-menu-btn,
-[data-theme="zen"] .y2k-github-icon-btn {
+[data-theme="zen"] .y2k-github-icon-btn,
+[data-theme="zen"] .y2k-header .chat-header-icon-btn {
     background: #1c1b1b !important;
     border: 1px solid #2d2c2c !important;
     color: #e5e2e1 !important;
@@ -194,7 +195,8 @@
 }
 
 [data-theme="zen"] .y2k-menu-btn:hover,
-[data-theme="zen"] .y2k-github-icon-btn:hover {
+[data-theme="zen"] .y2k-github-icon-btn:hover,
+[data-theme="zen"] .y2k-header .chat-header-icon-btn:hover {
     background: #2b2a29 !important;
     border-color: #7a8c85 !important;
     color: #ffffff !important;
