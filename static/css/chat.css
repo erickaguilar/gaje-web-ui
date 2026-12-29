@@ -2448,3 +2448,93 @@ footer.y2k-footer {
     background: #b91c1c;
     box-shadow: none;
 }
+
+/* =============================================================================
+   FASE 2 UI/UX: Overlay Global Drag & Drop para modelos .gaje (#6)
+   ============================================================================= */
+.gaje-drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 8, 16, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    pointer-events: none;
+}
+
+.gaje-drop-overlay[hidden] {
+    display: none !important;
+}
+
+.gaje-drop-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 2rem 2.5rem;
+    max-width: 420px;
+    text-align: center;
+    border: 2px dashed var(--accent, #0a84ff);
+    border-radius: 16px;
+    background: rgba(20, 22, 34, 0.94);
+    color: #f4f4f5;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.gaje-drop-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--accent, #0a84ff);
+}
+
+.gaje-drop-title {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.gaje-drop-sub {
+    font-size: 0.78rem;
+    color: #a1a1aa;
+    line-height: 1.4;
+}
+
+[data-theme="light"] .gaje-drop-overlay {
+    background: rgba(246, 245, 243, 0.86);
+}
+
+[data-theme="light"] .gaje-drop-card {
+    border-radius: 0px !important;
+    border-color: #2c5234;
+    background: #ffffff;
+    color: #2c3539;
+    box-shadow: 0 12px 30px rgba(44, 53, 57, 0.12);
+}
+
+[data-theme="light"] .gaje-drop-icon {
+    color: #2c5234;
+}
+
+[data-theme="light"] .gaje-drop-sub {
+    color: #5e5a54;
+}
+
+[data-theme="zen"] .gaje-drop-overlay {
+    background: rgba(20, 19, 19, 0.88);
+    backdrop-filter: none;
+}
+
+[data-theme="zen"] .gaje-drop-card {
+    border-radius: 4px;
+    border-color: #7a8c85;
+    background: #1c1b1b;
+    color: #e5e2e1;
+    box-shadow: none;
+}
+
+[data-theme="zen"] .gaje-drop-icon {
+    color: #7a8c85;
+}

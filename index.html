@@ -32,6 +32,15 @@
     <aside id="chat-sidebar-drawer" class="sidebar-drawer" aria-label="Historial de Sesiones"></aside>
     <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
+    <!-- Overlay Global Drag & Drop para modelos .gaje (Fase 2 #6) -->
+    <div id="gaje-drop-overlay" class="gaje-drop-overlay" hidden aria-hidden="true">
+        <div class="gaje-drop-card">
+            <svg class="y2k-icon gaje-drop-icon" aria-hidden="true"><use href="static/icons/y2k/sprite.svg#i-import"/></svg>
+            <strong class="gaje-drop-title">Suelta tu modelo <code>.gaje</code> aquí</strong>
+            <span class="gaje-drop-sub">Validación <code>FlatHeaderV2</code> (4 KB) + streaming OPFS sin duplicar RAM</span>
+        </div>
+    </div>
+
     <div class="app-container">
         <main>
             <!-- Chat Principal con Componentes Modulares Dinámicos (Header Unificado arriba) -->

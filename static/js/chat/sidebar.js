@@ -640,14 +640,9 @@ window.ChatSidebarController = {
         }).join('');
     },
 
-    async addMemoryFact() {
-        const input = document.getElementById('sidebar-gmem-input');
-        const nicheSelect = document.getElementById('sidebar-gmem-niche');
-        if (!input) return;
-
-        const text = (input.value || '').trim();
-        const niche = nicheSelect ? nicheSelect.value : 'documental';
-        if (!text) return;
+    async saveFactDirect(rawText, niche = 'documental') {
+        const text = String(rawText || '').replace(/\s+/g, ' ').trim().slice(0, 2000);
+        if (!text) return false;
 
         if (this._isNativeMemoryAvailable()) {
             try {
@@ -657,13 +652,12 @@ window.ChatSidebarController = {
                     body: JSON.stringify({ text, niche })
                 });
                 if (res.ok) {
-                    input.value = '';
                     await this.loadMemoryPanel();
-                    window.ChatUtils?.showToast('Hecho guardado en memoria nativa .gmem.', 'success', 2400);
-                    return;
+                    window.ChatUtils?.showToast('Guardado en memoria nativa .gmem.', 'success', 2400);
+                    return true;
                 }
             } catch (err) {
-                console.warn('[Sidebar .gmem] Error POST /api/memory/remember, usando fallback local:', err);
+                console.warn('[Sidebar .gmem] Error en saveFactDirect nativo, usando fallback local:', err);
             }
         }
 
@@ -671,9 +665,22 @@ window.ChatSidebarController = {
         const nextId = facts.reduce((max, f) => Math.max(max, Number(f.id) || 0), 0) + 1;
         facts.unshift({ id: nextId, niche, text, savedAt: Date.now() });
         this._saveLocalFacts(facts);
-        input.value = '';
         await this.loadMemoryPanel();
-        window.ChatUtils?.showToast('Hecho guardado en memoria local .gmem.', 'success', 2400);
+        window.ChatUtils?.showToast('Guardado en memoria local .gmem.', 'success', 2400);
+        return true;
+    },
+
+    async addMemoryFact() {
+        const input = document.getElementById('sidebar-gmem-input');
+        const nicheSelect = document.getElementById('sidebar-gmem-niche');
+        if (!input) return;
+
+        const text = (input.value || '').trim();
+        const niche = nicheSelect ? nicheSelect.value : 'documental';
+        if (!text) return;
+
+        const ok = await this.saveFactDirect(text, niche);
+        if (ok) input.value = '';
     },
 
     async deleteMemoryFact(id, niche) {

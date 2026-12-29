@@ -182,6 +182,68 @@ window.ChatToolbarController = {
         }
 
         this.updateHeaderModelPill();
+        this.initGlobalFileDrop();
+    },
+
+    initGlobalFileDrop() {
+        if (this._dropBound) return;
+        this._dropBound = true;
+
+        const overlay = document.getElementById('gaje-drop-overlay');
+        if (!overlay) return;
+
+        let dragDepth = 0;
+        const hasFiles = (e) => {
+            const types = e.dataTransfer?.types;
+            if (!types) return false;
+            return Array.from(types).includes('Files');
+        };
+
+        const showOverlay = () => {
+            overlay.hidden = false;
+            overlay.setAttribute('aria-hidden', 'false');
+            overlay.classList.add('active');
+        };
+
+        const hideOverlay = () => {
+            dragDepth = 0;
+            overlay.classList.remove('active');
+            overlay.hidden = true;
+            overlay.setAttribute('aria-hidden', 'true');
+        };
+
+        window.addEventListener('dragenter', (e) => {
+            if (!hasFiles(e)) return;
+            e.preventDefault();
+            dragDepth += 1;
+            showOverlay();
+        });
+
+        window.addEventListener('dragover', (e) => {
+            if (!hasFiles(e)) return;
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        });
+
+        window.addEventListener('dragleave', (e) => {
+            if (!hasFiles(e)) return;
+            dragDepth = Math.max(0, dragDepth - 1);
+            if (dragDepth === 0) hideOverlay();
+        });
+
+        window.addEventListener('drop', (e) => {
+            if (!hasFiles(e)) return;
+            e.preventDefault();
+            hideOverlay();
+            const file = e.dataTransfer?.files?.[0];
+            if (!file) return;
+            const lower = (file.name || '').toLowerCase();
+            if (!lower.endsWith('.gaje') && !lower.endsWith('.flat')) {
+                window.ChatUtils?.showToast(`Formato no compatible (${file.name}). Arrastra un modelo .gaje o .flat.`, 'warning', 4500);
+                return;
+            }
+            this.loadLocalGajeFile(file);
+        });
     },
 
     isStaticEnvironment() {
@@ -660,10 +722,81 @@ window.ChatToolbarController = {
             window.ChatUtils?.showToast('Modo Servidor Nativo (AVX2/GPU) activado', 'info', 3000);
         }
         this.updateHeaderModelPill();
+        this.initGlobalFileDrop();
+    },
+
+    initGlobalFileDrop() {
+        if (this._dropBound) return;
+        this._dropBound = true;
+
+        const overlay = document.getElementById('gaje-drop-overlay');
+        if (!overlay) return;
+
+        let dragDepth = 0;
+        const hasFiles = (e) => {
+            const types = e.dataTransfer?.types;
+            if (!types) return false;
+            return Array.from(types).includes('Files');
+        };
+
+        const showOverlay = () => {
+            overlay.hidden = false;
+            overlay.setAttribute('aria-hidden', 'false');
+            overlay.classList.add('active');
+        };
+
+        const hideOverlay = () => {
+            dragDepth = 0;
+            overlay.classList.remove('active');
+            overlay.hidden = true;
+            overlay.setAttribute('aria-hidden', 'true');
+        };
+
+        window.addEventListener('dragenter', (e) => {
+            if (!hasFiles(e)) return;
+            e.preventDefault();
+            dragDepth += 1;
+            showOverlay();
+        });
+
+        window.addEventListener('dragover', (e) => {
+            if (!hasFiles(e)) return;
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        });
+
+        window.addEventListener('dragleave', (e) => {
+            if (!hasFiles(e)) return;
+            dragDepth = Math.max(0, dragDepth - 1);
+            if (dragDepth === 0) hideOverlay();
+        });
+
+        window.addEventListener('drop', (e) => {
+            if (!hasFiles(e)) return;
+            e.preventDefault();
+            hideOverlay();
+            const file = e.dataTransfer?.files?.[0];
+            if (!file) return;
+            const lower = (file.name || '').toLowerCase();
+            if (!lower.endsWith('.gaje') && !lower.endsWith('.flat')) {
+                window.ChatUtils?.showToast(`Formato no compatible (${file.name}). Arrastra un modelo .gaje o .flat.`, 'warning', 4500);
+                return;
+            }
+            this.loadLocalGajeFile(file);
+        });
     },
 
     async onLocalFlatSelected(e) {
         const file = e.target?.files?.[0];
+        if (!file) return;
+        try {
+            await this.loadLocalGajeFile(file);
+        } finally {
+            if (e.target) e.target.value = '';
+        }
+    },
+
+    async loadLocalGajeFile(file) {
         if (!file) return;
 
         const engineModeSelect = document.getElementById('engine-mode-select');
@@ -738,6 +871,7 @@ window.ChatToolbarController = {
                 let existingOpt = Array.from(modelSelect.options).find(opt => opt.value === modelName);
                 if (!existingOpt) {
                     existingOpt = document.createElement('option');
+                    existingOpt.value = modelName;
                     const cleanName = modelName.replace('.gaje', '').replace('.flat', '');
                     const badge = modelName.endsWith('.gaje') ? 'Local .gaje' : 'Local';
                     existingOpt.innerText = `${cleanName} · [${badge}]`;
@@ -750,10 +884,10 @@ window.ChatToolbarController = {
             window.ChatComposerController?.addMessage(`Organismo local [${modelName}] cargado y listo en el Tronco Encefálico Local.`, 'system');
         } catch (err) {
             console.error('Error cargando modelo flat local:', err);
+            window.ChatUtils?.showToast(`Error cargando modelo local: ${err.message}`, 'error', 5000);
             window.ChatComposerController?.addMessage(`Error cargando modelo local: ${err.message}`, 'system');
         } finally {
             this.setModelLoading(false);
-            if (e.target) e.target.value = '';
         }
     },
 

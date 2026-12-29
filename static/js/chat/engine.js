@@ -587,7 +587,7 @@ window.ChatEngineController = {
                                     continue;
                                 }
                                 if (parsed.__gaje_metrics__) {
-                                    latestMetrics = parsed.__gaje_metrics__;
+                                    latestMetrics = Object.assign({}, latestMetrics || {}, parsed.__gaje_metrics__);
                                     if (parsed.dna) window.ChatComposerController?.updateDNA(parsed.dna);
                                     window.ChatComposerController?.updateMetrics(latestMetrics);
                                     continue;

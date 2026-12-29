@@ -273,6 +273,7 @@ window.ChatComposerController = {
 
         if (type === 'bot') {
             const parsedBody = window.ChatMarkdown?.parse(text) || text;
+            const sourcesHtml = this.renderGmemSourcesHtml(meta);
             const footerHtml = this.renderTelemetryFooterHtml(meta, mName, text);
 
             msgDiv.innerHTML = `
@@ -286,6 +287,7 @@ window.ChatComposerController = {
                 <section class="msg-content">
                     ${parsedBody}
                 </section>
+                ${sourcesHtml}
                 ${footerHtml}
             `;
 
@@ -294,6 +296,10 @@ window.ChatComposerController = {
                 copyBtn.addEventListener('click', () => {
                     window.ChatUtils.copyTextToClipboard(text, copyBtn);
                 });
+            }
+            const rememberBtn = msgDiv.querySelector('.msg-remember-btn');
+            if (rememberBtn) {
+                this.bindRememberBtn(rememberBtn, text, 'documental');
             }
         } else if (type === 'user') {
             msgDiv.innerHTML = `
@@ -304,6 +310,9 @@ window.ChatComposerController = {
                     <footer class="user-msg-footer">
                         <time class="user-msg-time" datetime="${isoTime}" data-unix="${Number(posixVal).toFixed(3)}" data-tooltip="POSIX: ${Number(posixVal).toFixed(3)}s · ${timeStr}">${shortTime}</time>
                         <div class="user-msg-actions">
+                            <button type="button" class="user-msg-action-btn msg-remember-btn" data-tooltip="Recordar en .gmem" aria-label="Recordar en .gmem">
+                                <svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-database"/></svg>
+                            </button>
                             <button type="button" class="user-msg-action-btn copy-btn" data-tooltip="Copiar prompt" aria-label="Copiar prompt">
                                 <svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-copy"/></svg>
                             </button>
@@ -318,12 +327,75 @@ window.ChatComposerController = {
                     window.ChatUtils.copyTextToClipboard(text, copyBtn);
                 });
             }
+            const rememberBtn = msgDiv.querySelector('.msg-remember-btn');
+            if (rememberBtn) {
+                this.bindRememberBtn(rememberBtn, text, 'documental');
+            }
         } else {
             msgDiv.innerHTML = `<div class="msg-content"><p>${window.ChatUtils.escapeHtml(text)}</p></div>`;
         }
 
         chatWindow.appendChild(msgDiv);
         chatWindow.scrollTop = chatWindow.scrollHeight;
+    },
+
+    bindRememberBtn(btn, rawText, niche = 'documental') {
+        if (!btn) return;
+        btn.addEventListener('click', async () => {
+            if (!window.ChatSidebarController || typeof window.ChatSidebarController.saveFactDirect !== 'function') return;
+            const ok = await window.ChatSidebarController.saveFactDirect(rawText, niche);
+            if (ok) {
+                btn.dataset.remembered = 'true';
+                btn.classList.add('remembered');
+                btn.setAttribute('data-tooltip', 'Guardado en .gmem ✓');
+            }
+        });
+    },
+
+    renderGmemSourcesHtml(meta) {
+        if (!meta) return '';
+        const rawList = [];
+        if (meta.memory && Array.isArray(meta.memory.retrieved_facts)) {
+            meta.memory.retrieved_facts.forEach((f) => rawList.push(f));
+        } else if (Array.isArray(meta.rag_injected)) {
+            meta.rag_injected.forEach((f) => rawList.push(f));
+        }
+        const facts = rawList
+            .map((item) => {
+                if (typeof item === 'string') return { text: item, niche: null, similarity: null };
+                if (item && typeof item === 'object') {
+                    return {
+                        text: item.text || item.content || '',
+                        niche: item.niche || null,
+                        similarity: typeof item.similarity === 'number' ? item.similarity : null
+                    };
+                }
+                return null;
+            })
+            .filter((item) => item && item.text && item.text.trim().length > 0);
+
+        if (!facts.length) return '';
+
+        const esc = (s) => (window.ChatUtils?.escapeHtml ? window.ChatUtils.escapeHtml(s) : String(s));
+        const latVal = meta.memory && typeof meta.memory.latency_ms === 'number'
+            ? ` · ${meta.memory.latency_ms.toFixed(2)} ms`
+            : '';
+        const label = facts.length === 1 ? '1 recuerdo .gmem aplicado' : `${facts.length} recuerdos .gmem aplicados`;
+        const itemsHtml = facts.map((f) => {
+            const nicheTag = f.niche ? `<span class="gmem-source-niche">${esc(f.niche)}</span>` : '';
+            const simTag = f.similarity !== null ? `<span class="gmem-source-sim">${(f.similarity * 100).toFixed(0)}%</span>` : '';
+            return `<li class="gmem-source-item">${nicheTag}<span class="gmem-source-text">${esc(f.text)}</span>${simTag}</li>`;
+        }).join('');
+
+        return `
+            <details class="gmem-sources-disclosure">
+                <summary class="gmem-sources-summary">
+                    <svg class="y2k-icon-inline" aria-hidden="true"><use href="static/icons/y2k/sprite.svg#i-database"/></svg>
+                    <span>${label}${latVal}</span>
+                </summary>
+                <ul class="gmem-sources-list">${itemsHtml}</ul>
+            </details>
+        `;
     },
 
     renderTelemetryFooterHtml(meta, mName, fullText, latencyOverride = null) {
@@ -369,6 +441,9 @@ window.ChatComposerController = {
                     ${pillsHtml}
                 </div>
                 <div class="msg-actions">
+                    <button type="button" class="msg-action-btn msg-remember-btn" data-tooltip="Recordar en .gmem" aria-label="Recordar en .gmem">
+                        <svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-database"/></svg>
+                    </button>
                     <button type="button" class="msg-action-btn copy-btn" data-tooltip="Copiar respuesta" aria-label="Copiar respuesta">
                         <svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-copy"/></svg>
                     </button>
@@ -409,9 +484,18 @@ window.ChatComposerController = {
             }
         }
 
-        // Remover footer previo si existiera
+        // Remover footer y chip de fuentes previos si existieran
+        const existingSources = msgEl.querySelector('.gmem-sources-disclosure');
+        if (existingSources) existingSources.remove();
         const existingFooter = msgEl.querySelector('.msg-footer, .message-meta');
         if (existingFooter) existingFooter.remove();
+
+        const sourcesHtml = this.renderGmemSourcesHtml(metrics);
+        if (sourcesHtml) {
+            const srcWrap = document.createElement('div');
+            srcWrap.innerHTML = sourcesHtml;
+            if (srcWrap.firstElementChild) msgEl.appendChild(srcWrap.firstElementChild);
+        }
 
         const tempContainer = document.createElement('div');
         tempContainer.innerHTML = this.renderTelemetryFooterHtml(metrics, mName, fullText, finalLatency);
@@ -423,6 +507,10 @@ window.ChatComposerController = {
                 const textToCopy = fullText || msgEl.innerText;
                 window.ChatUtils.copyTextToClipboard(textToCopy, copyBtn);
             });
+        }
+        const rememberBtn = footerEl.querySelector('.msg-remember-btn');
+        if (rememberBtn) {
+            this.bindRememberBtn(rememberBtn, fullText || msgEl.innerText, 'documental');
         }
         msgEl.appendChild(footerEl);
     },

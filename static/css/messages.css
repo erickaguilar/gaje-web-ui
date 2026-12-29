@@ -1373,3 +1373,135 @@ button#send-btn:hover:not(:disabled) .send-icon {
     line-height: 1.65;
 }
 
+/* =============================================================================
+   FASE 2 UI/UX: Botón "Recordar en .gmem" (#3) y Chip de Recuerdos Aplicados (#5)
+   ============================================================================= */
+.msg-remember-btn.remembered {
+    color: #30d158 !important;
+    background: rgba(48, 209, 88, 0.14) !important;
+}
+
+[data-theme="light"] .msg-remember-btn.remembered {
+    color: #2c5234 !important;
+    background: rgba(44, 82, 52, 0.14) !important;
+    border-radius: 0px !important;
+}
+
+[data-theme="zen"] .msg-remember-btn.remembered {
+    color: #7a8c85 !important;
+    background: rgba(122, 140, 133, 0.16) !important;
+}
+
+.gmem-sources-disclosure {
+    margin-top: 0.5rem;
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    border-left: 3px solid #22d3ee;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.45);
+    padding: 0.35rem 0.6rem;
+    font-size: 0.74rem;
+}
+
+.gmem-sources-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--mono);
+    font-weight: 600;
+    color: #22d3ee;
+    user-select: none;
+}
+
+.gmem-sources-summary::-webkit-details-marker {
+    display: none;
+}
+
+.gmem-sources-list {
+    list-style: none;
+    margin: 0.4rem 0 0.15rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.gmem-source-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 0.28rem 0.45rem;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.04);
+    color: #e4e4e7;
+    line-height: 1.35;
+}
+
+.gmem-source-niche {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    color: #a78bfa;
+    flex-shrink: 0;
+}
+
+.gmem-source-text {
+    flex: 1;
+    word-break: break-word;
+}
+
+.gmem-source-sim {
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    color: #30d158;
+    flex-shrink: 0;
+}
+
+/* Field Notes styling in Scandinavian Light (0px radius) */
+[data-theme="light"] .gmem-sources-disclosure,
+[data-theme="light"] .gmem-source-item {
+    border-radius: 0px !important;
+}
+
+[data-theme="light"] .gmem-sources-disclosure {
+    background: #faf9f7;
+    border: 1px solid rgba(180, 83, 9, 0.25);
+    border-left: 3px solid #b45309;
+}
+
+[data-theme="light"] .gmem-sources-summary {
+    color: #b45309;
+}
+
+[data-theme="light"] .gmem-source-item {
+    background: #ffffff;
+    border: 1px solid rgba(44, 82, 52, 0.12);
+    color: #2c3539;
+}
+
+[data-theme="light"] .gmem-source-niche,
+[data-theme="light"] .gmem-source-sim {
+    color: #2c5234;
+}
+
+/* E-Ink Zen styling */
+[data-theme="zen"] .gmem-sources-disclosure {
+    background: #1c1b1b;
+    border: 1px solid #2d2c2c;
+    border-left: 3px solid #7a8c85;
+    border-radius: 4px;
+}
+
+[data-theme="zen"] .gmem-sources-summary,
+[data-theme="zen"] .gmem-source-niche,
+[data-theme="zen"] .gmem-source-sim {
+    color: #7a8c85;
+}
+
+[data-theme="zen"] .gmem-source-item {
+    background: #141313;
+    border: 1px solid #2d2c2c;
+    color: #e5e2e1;
+}
+
