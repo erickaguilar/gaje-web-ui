@@ -929,3 +929,24 @@
     border-color: #7a8c85;
     color: #e5e2e1;
 }
+
+/* ── Confirmación Inline 2-pasos (Fase 1 #4, sin window.confirm) ── */
+.confirm-armed {
+    background: rgba(255, 69, 58, 0.22) !important;
+    border-color: #ff453a !important;
+    color: #ff6961 !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] .confirm-armed {
+    background: #b91c1c !important;
+    border-color: #b91c1c !important;
+    color: #ffffff !important;
+    border-radius: 0px !important;
+}
+
+[data-theme="zen"] .confirm-armed {
+    background: rgba(239, 68, 68, 0.18) !important;
+    border-color: #ef4444 !important;
+    color: #fca5a5 !important;
+}

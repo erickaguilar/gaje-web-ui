@@ -326,11 +326,16 @@
           });
         } else {
           var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-          if (isIos) {
-            alert('📱 Para instalar GAJE Helix en tu iPhone/iPad:\n\n1. Toca el botón "Compartir" en Safari (icono con flecha hacia arriba ⎋).\n2. Desliza hacia abajo y selecciona "Agregar a la pantalla de inicio" (+).\n3. Toca "Agregar".');
+          var installMsg = isIos
+            ? 'En Safari toca Compartir (⎋) y selecciona "Agregar a la pantalla de inicio" (+).'
+            : 'Abre el menú del navegador (⋮) y selecciona "Instalar aplicación" o "Agregar a pantalla principal".';
+          if (window.ChatUtils && typeof window.ChatUtils.showToast === 'function') {
+            window.ChatUtils.showToast(installMsg, 'info', 6500);
           } else {
-            alert('📱 Para instalar GAJE Helix:\n\nToca el menú de opciones de tu navegador (los tres puntos ⋮ arriba a la derecha) y selecciona "Instalar aplicación" o "Agregar a la pantalla principal".');
+            console.info('[GAJE-PWA]', installMsg);
           }
+          var dd = document.getElementById('y2k-menu-dropdown');
+          if (dd) dd.classList.remove('open');
         }
       }
     });

@@ -26,9 +26,21 @@
       </svg>
       <span class="visually-hidden">GAJE</span>
     </a>
+
+    <!-- Píldora viva de Modelo y Motor (Fase 1 #1) -->
+    <button type="button" id="header-model-pill" class="header-model-pill" data-status="idle" data-tooltip="Modelo y motor activos (clic para cambiar)" aria-label="Modelo y motor activos">
+      <span class="header-model-led" aria-hidden="true"></span>
+      <span id="header-model-pill-name" class="header-model-pill-name">smollm2_135m</span>
+      <span id="header-model-pill-mode" class="header-model-pill-mode">Nativo</span>
+    </button>
   </div>
 
   <div class="y2k-header-actions">
+    <!-- Botón rápido Nueva Conversación (Fase 1 #2) -->
+    <button type="button" id="header-new-chat-btn" class="chat-header-icon-btn header-new-chat-btn" onclick="if(window.ChatSidebarController) window.ChatSidebarController.newSession();" data-tooltip="Nueva conversación" aria-label="Nueva conversación">
+      <svg class="y2k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+
     <!-- Historial de Conversaciones & Memoria .gmem -->
     <button type="button" id="y2k-open-sidebar-btn" class="chat-header-icon-btn chat-sidebar-toggle-btn" onclick="if(window.ChatSidebarController) window.ChatSidebarController.toggle();" data-tooltip="Historial y Memoria .gmem" aria-label="Abrir Historial de Conversaciones">
       <svg class="y2k-icon" aria-hidden="true"><use href="static/icons/y2k/sprite.svg#i-chat"/></svg>

@@ -202,6 +202,28 @@
     color: #ffffff !important;
 }
 
+[data-theme="zen"] .header-model-pill {
+    background: #1c1b1b !important;
+    border: 1px solid #2d2c2c !important;
+    border-radius: 4px !important;
+    color: #e5e2e1 !important;
+}
+
+[data-theme="zen"] .header-model-pill:hover {
+    border-color: #7a8c85 !important;
+    background: #242323 !important;
+}
+
+[data-theme="zen"] .header-model-pill-mode {
+    background: rgba(122, 140, 133, 0.16) !important;
+    color: #9cb1a8 !important;
+}
+
+[data-theme="zen"] .header-model-pill[data-status="ready"] .header-model-led {
+    background: #7a8c85 !important;
+    box-shadow: none !important;
+}
+
 /* 2. Chat Toolbar & Model Dropdown */
 [data-theme="zen"] .app-container {
     background: #141313 !important;

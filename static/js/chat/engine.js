@@ -23,11 +23,13 @@ window.ChatEngineController = {
                 this.resetAutonomicCycle();
                 this.startAutonomicTick();
                 window.ChatToolbarController?.setModelLoading(false);
+                window.ChatToolbarController?.updateHeaderModelPill('ready');
                 if (modelRam) modelRam.innerHTML = `<span class="ram-led active"></span><span>WASM ${data.loadTimeMs}ms</span>`;
                 window.ChatUtils?.showToast(`Organismo [${data.modelName}] listo en Tronco Encefálico (${data.loadTimeMs} ms)`, 'success', 3000);
             } else if (data.status === 'error') {
                 console.error('🔥 [GAJE-CORE Error]:', data);
                 window.ChatToolbarController?.setModelLoading(false);
+                window.ChatToolbarController?.updateHeaderModelPill('error');
                 // Si la acción activa es interactiva (wasmChat), el controlador muestra su propio card y toast
                 if (!window.ChatState.isWasmActionInProgress) {
                     const code = data.code || 'GAJE-500';

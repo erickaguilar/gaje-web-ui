@@ -83,17 +83,20 @@ window.ChatSidebarController = {
 
         if (clearBtn) {
             clearBtn.addEventListener('click', async () => {
-                if (confirm('¿Deseas eliminar todo el historial de conversaciones de forma permanente?')) {
-                    if (window.ChatStorage) window.ChatStorage.clearHistory();
-                    const chatWindow = document.getElementById('chat-window');
-                    if (chatWindow) chatWindow.innerHTML = '';
-                    window.ChatComposerController?.showStarters();
-                    this.activeSessionId = 'default';
-                    if (window.ChatState) window.ChatState.currentSessionId = 'default';
-                    await this.renderSessions();
-                    this.close();
-                    window.ChatUtils?.showToast('Historial completo eliminado.', 'info', 3000);
+                if (clearBtn.dataset.confirmArmed !== 'true') {
+                    this.armInlineConfirm(clearBtn, '¿Seguro?');
+                    return;
                 }
+                this.disarmInlineConfirm(clearBtn);
+                if (window.ChatStorage) window.ChatStorage.clearHistory();
+                const chatWindow = document.getElementById('chat-window');
+                if (chatWindow) chatWindow.innerHTML = '';
+                window.ChatComposerController?.showStarters();
+                this.activeSessionId = 'default';
+                if (window.ChatState) window.ChatState.currentSessionId = 'default';
+                await this.renderSessions();
+                this.close();
+                window.ChatUtils?.showToast('Historial completo eliminado.', 'info', 3000);
             });
         }
 
@@ -493,13 +496,42 @@ window.ChatSidebarController = {
         }
     },
 
+    armInlineConfirm(btn, armedText = '¿Seguro?', timeoutMs = 4000) {
+        if (!btn) return;
+        if (!btn.dataset.originalHtml) {
+            btn.dataset.originalHtml = btn.innerHTML;
+        }
+        btn.dataset.confirmArmed = 'true';
+        btn.classList.add('confirm-armed');
+        btn.textContent = armedText;
+        if (btn._confirmTimer) clearTimeout(btn._confirmTimer);
+        btn._confirmTimer = setTimeout(() => this.disarmInlineConfirm(btn), timeoutMs);
+    },
+
+    disarmInlineConfirm(btn) {
+        if (!btn) return;
+        if (btn._confirmTimer) {
+            clearTimeout(btn._confirmTimer);
+            btn._confirmTimer = null;
+        }
+        btn.dataset.confirmArmed = 'false';
+        btn.classList.remove('confirm-armed');
+        if (btn.dataset.originalHtml) {
+            btn.innerHTML = btn.dataset.originalHtml;
+        }
+    },
+
     async deleteSession(sessionId, event) {
         if (event) event.stopPropagation();
         if (!window.GajeDB) return;
 
-        if (!confirm('¿Deseas eliminar esta conversación de forma permanente?')) {
+        const btn = event?.currentTarget || event?.target?.closest?.('.del-btn');
+        if (btn && btn.dataset.confirmArmed !== 'true') {
+            this.armInlineConfirm(btn, '✓?', 4000);
+            window.ChatUtils?.showToast('Pulsa de nuevo para eliminar esta conversación.', 'warning', 2500);
             return;
         }
+        if (btn) this.disarmInlineConfirm(btn);
 
         try {
             await window.GajeDB.deleteMessagesBySession(sessionId);

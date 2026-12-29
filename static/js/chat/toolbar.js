@@ -127,30 +127,47 @@ window.ChatToolbarController = {
             inputLocalFlat.addEventListener('change', (e) => this.onLocalFlatSelected(e));
         }
 
-        // Menú Overflow (•••)
+        // Menú Overflow (•••) y Píldora Viva de Modelo (#header-model-pill)
         const menuBtn = document.getElementById('chat-overflow-menu-btn');
         const menuDropdown = document.getElementById('chat-actions-dropdown');
+        const modelPill = document.getElementById('header-model-pill');
+
+        const toggleActionsDropdown = (focusModelSelect = false) => {
+            if (!menuBtn || !menuDropdown) return;
+            const navDropdown = document.getElementById('y2k-menu-dropdown');
+            const navBtn = document.getElementById('y2k-menu-btn');
+            if (navDropdown) navDropdown.classList.remove('open');
+            if (navBtn) navBtn.setAttribute('aria-expanded', 'false');
+
+            const isHidden = menuDropdown.hasAttribute('hidden');
+            if (isHidden) {
+                menuDropdown.removeAttribute('hidden');
+                menuBtn.setAttribute('aria-expanded', 'true');
+                if (focusModelSelect) {
+                    const sel = document.getElementById('model-select');
+                    if (sel) setTimeout(() => sel.focus(), 40);
+                }
+            } else {
+                menuDropdown.setAttribute('hidden', '');
+                menuBtn.setAttribute('aria-expanded', 'false');
+            }
+        };
+
         if (menuBtn && menuDropdown) {
             menuBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                // Cerrar menú principal si estaba abierto para evitar solapamiento en el header unificado
-                const navDropdown = document.getElementById('y2k-menu-dropdown');
-                const navBtn = document.getElementById('y2k-menu-btn');
-                if (navDropdown) navDropdown.classList.remove('open');
-                if (navBtn) navBtn.setAttribute('aria-expanded', 'false');
-
-                const isHidden = menuDropdown.hasAttribute('hidden');
-                if (isHidden) {
-                    menuDropdown.removeAttribute('hidden');
-                    menuBtn.setAttribute('aria-expanded', 'true');
-                } else {
-                    menuDropdown.setAttribute('hidden', '');
-                    menuBtn.setAttribute('aria-expanded', 'false');
-                }
+                toggleActionsDropdown(false);
             });
 
+            if (modelPill) {
+                modelPill.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleActionsDropdown(true);
+                });
+            }
+
             document.addEventListener('click', (e) => {
-                if (!menuDropdown.contains(e.target) && e.target !== menuBtn && !menuBtn.contains(e.target)) {
+                if (!menuDropdown.contains(e.target) && e.target !== menuBtn && !menuBtn.contains(e.target) && (!modelPill || (e.target !== modelPill && !modelPill.contains(e.target)))) {
                     menuDropdown.setAttribute('hidden', '');
                     menuBtn.setAttribute('aria-expanded', 'false');
                 }
@@ -163,6 +180,8 @@ window.ChatToolbarController = {
                 });
             });
         }
+
+        this.updateHeaderModelPill();
     },
 
     isStaticEnvironment() {
@@ -380,6 +399,8 @@ window.ChatToolbarController = {
             composerModelEl.innerText = cleanName;
         }
 
+        this.updateHeaderModelPill();
+
         const model = window.ChatState.modelsData.find(m => m.name === selected);
         if (!model) return;
 
@@ -406,7 +427,38 @@ window.ChatToolbarController = {
         }
     },
 
+    updateHeaderModelPill(explicitStatus = null) {
+        const pill = document.getElementById('header-model-pill');
+        const nameEl = document.getElementById('header-model-pill-name');
+        const modeEl = document.getElementById('header-model-pill-mode');
+        if (!pill) return;
+
+        const modelSelect = document.getElementById('model-select');
+        const rawModel = (modelSelect && modelSelect.value) || window.ChatState?.activeModel || 'smollm2_135m.gaje';
+        const cleanName = rawModel.replace('.gaje.flat', '').replace('.flat', '').replace('.gaje', '');
+        const mode = window.ChatState?.engineMode || 'native';
+        const modeLabel = mode === 'wasm' ? 'WASM' : 'Nativo';
+
+        if (nameEl) nameEl.textContent = cleanName;
+        if (modeEl) modeEl.textContent = modeLabel;
+
+        let status = explicitStatus;
+        if (!status) {
+            if (this._isLoadingModel) {
+                status = 'loading';
+            } else if (mode === 'wasm') {
+                status = window.ChatState?.isWasmModelLoaded ? 'ready' : 'idle';
+            } else {
+                const activeToggle = document.getElementById('model-toggle-btn');
+                status = (activeToggle && activeToggle.classList.contains('active')) ? 'ready' : 'idle';
+            }
+        }
+        pill.setAttribute('data-status', status);
+        pill.setAttribute('data-tooltip', `${cleanName} · ${modeLabel} (${status}) — clic para cambiar`);
+    },
+
     setModelLoading(active) {
+        this._isLoadingModel = Boolean(active);
         const modelLoadBar = document.getElementById('model-load-bar');
         const chatWindow = document.getElementById('chat-window');
         if (modelLoadBar) {
@@ -414,6 +466,7 @@ window.ChatToolbarController = {
             modelLoadBar.setAttribute('aria-valuetext', active ? 'cargando' : 'inactivo');
         }
         if (chatWindow) chatWindow.setAttribute('aria-busy', active ? 'true' : 'false');
+        this.updateHeaderModelPill(active ? 'loading' : null);
     },
 
     async preloadModel(modelName) {
@@ -526,6 +579,7 @@ window.ChatToolbarController = {
             if (toggleText) toggleText.textContent = 'Inactivo';
             toggleBtn.setAttribute('data-tooltip', 'Modelo inactivo (Haz clic para activar en RAM)');
         }
+        this.updateHeaderModelPill(isActive ? 'ready' : 'idle');
     },
 
     async toggleCurrentModel() {
@@ -605,6 +659,7 @@ window.ChatToolbarController = {
             }
             window.ChatUtils?.showToast('Modo Servidor Nativo (AVX2/GPU) activado', 'info', 3000);
         }
+        this.updateHeaderModelPill();
     },
 
     async onLocalFlatSelected(e) {
