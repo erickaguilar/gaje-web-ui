@@ -114,8 +114,8 @@
 
 [data-theme="light"] .message.user {
     background: #ffffff !important;
-    border: 1px solid rgba(44, 82, 52, 0.18) !important;
-    border-right: 4px solid #0a84ff !important;
+    border: 1px solid rgba(44, 82, 52, 0.22) !important;
+    border-right: 4px solid #2c5234 !important;
     border-radius: 0px !important;
     color: var(--text) !important;
     box-shadow: 0 3px 12px rgba(44, 53, 57, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
@@ -1503,5 +1503,29 @@ button#send-btn:hover:not(:disabled) .send-icon {
     background: #141313;
     border: 1px solid #2d2c2c;
     color: #e5e2e1;
+}
+
+/* ── Fase 3 #12: Bloques de código y confirmación "Copiado ✓" Tri-Theme ── */
+.code-copy-btn.copied {
+    border-color: rgba(48, 209, 88, 0.5) !important;
+    background: rgba(48, 209, 88, 0.14) !important;
+}
+
+[data-theme="light"] .code-copy-btn {
+    border-radius: 0px !important;
+    color: #2c5234;
+    border-color: rgba(44, 82, 52, 0.24);
+}
+
+[data-theme="light"] .code-copy-btn.copied {
+    background: rgba(44, 82, 52, 0.12) !important;
+    border-color: #2c5234 !important;
+    color: #2c5234 !important;
+}
+
+[data-theme="zen"] .code-copy-btn.copied {
+    background: rgba(122, 140, 133, 0.18) !important;
+    border-color: #7a8c85 !important;
+    color: #9cb1a8 !important;
 }
 

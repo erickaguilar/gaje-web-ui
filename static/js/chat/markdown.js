@@ -37,15 +37,16 @@ window.ChatMarkdown = {
     formatMarkdownBody(txt) {
         if (!txt) return '';
 
-        // Bloques de código
-        txt = txt.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (match, lang, code) => {
-            const langLabel = lang ? `<span class="code-lang">${lang.toUpperCase()}</span>` : '<span class="code-lang">CODE</span>';
+        // Bloques de código (con etiqueta de lenguaje y copia resiliente — Fase 3 #12)
+        txt = txt.replace(/```([a-zA-Z0-9_+#.-]*)\n([\s\S]*?)```/g, (match, lang, code) => {
+            const safeLang = (lang || 'code').trim();
+            const langLabel = `<span class="code-lang">${window.ChatUtils.escapeHtml(safeLang.toUpperCase())}</span>`;
             return `
-                <div class="code-block-wrapper">
+                <div class="code-block-wrapper" data-lang="${window.ChatUtils.escapeHtml(safeLang.toLowerCase())}">
                     <div class="code-block-header">
                         ${langLabel}
-                        <button class="code-copy-btn" onclick="window.ChatUtils?.copyTextToClipboard(this.closest('.code-block-wrapper').querySelector('code').innerText, this);">
-                            <svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-copy"/></svg>
+                        <button type="button" class="code-copy-btn" aria-label="Copiar bloque de código" onclick="window.ChatUtils?.copyTextToClipboard(this.closest('.code-block-wrapper').querySelector('code').innerText, this);">
+                            <svg class="y2k-icon-inline" aria-hidden="true"><use href="static/icons/y2k/sprite.svg#i-copy"/></svg>
                             <span>Copiar</span>
                         </button>
                     </div>

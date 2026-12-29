@@ -1,20 +1,34 @@
-<!-- 🧬 GAJE — static/partials/chat_starters.html -->
+<!-- 🧬 GAJE — static/partials/chat_starters.html (Fase 3 #8) -->
 <div class="starters-header">
-    <span class="starters-badge"><svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-sparkle"/></svg> PREGUNTAS RÁPIDAS</span>
+    <span class="starters-badge"><svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-sparkle"/></svg> ACCESOS RÁPIDOS · ZERO-COPY</span>
 </div>
 <ul class="starters-list" role="list">
     <li>
-        <button class="starter-card starter-list-item" data-prompt="¿Quién eres y qué puedes hacer?">
+        <button type="button" class="starter-card starter-list-item" data-prompt="¿Quién eres y cómo funciona tu compresión semántica Q4_0?">
             <svg class="y2k-icon starter-icon"><use href="static/icons/y2k/sprite.svg#i-bolt"/></svg>
-            <span class="starter-text">¿Quién eres y qué puedes hacer?</span>
+            <span class="starter-text">¿Quién eres y cómo funciona la compresión Q4_0?</span>
             <span class="starter-arrow" aria-hidden="true">→</span>
         </button>
     </li>
     <li>
-        <button class="starter-card starter-list-item" data-prompt="Explica en pocas palabras qué es la compresión semántica.">
-            <svg class="y2k-icon starter-icon"><use href="static/icons/y2k/sprite.svg#i-dna"/></svg>
-            <span class="starter-text">Explica en pocas palabras qué es la compresión semántica.</span>
+        <button type="button" class="starter-card starter-list-item" data-prompt="Resume en 3 puntos cómo funciona la memoria asociativa .gmem.">
+            <svg class="y2k-icon starter-icon"><use href="static/icons/y2k/sprite.svg#i-database"/></svg>
+            <span class="starter-text">Resume cómo funciona la memoria asociativa .gmem</span>
             <span class="starter-arrow" aria-hidden="true">→</span>
+        </button>
+    </li>
+    <li>
+        <button type="button" class="starter-card starter-list-item" data-prompt="Escribe una función breve en Rust para calcular similitud coseno entre dos slices f32.">
+            <svg class="y2k-icon starter-icon"><use href="static/icons/y2k/sprite.svg#i-dna"/></svg>
+            <span class="starter-text">Función en Rust de similitud coseno entre slices f32</span>
+            <span class="starter-arrow" aria-hidden="true">→</span>
+        </button>
+    </li>
+    <li>
+        <button type="button" class="starter-card starter-list-item starter-action-card" data-action="load-local-gaje">
+            <svg class="y2k-icon starter-icon"><use href="static/icons/y2k/sprite.svg#i-import"/></svg>
+            <span class="starter-text">Cargar un modelo .gaje local desde tu dispositivo...</span>
+            <span class="starter-arrow" aria-hidden="true">↗</span>
         </button>
     </li>
 </ul>

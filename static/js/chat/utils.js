@@ -86,21 +86,44 @@ window.ChatUtils = {
             }).trim();
         }
 
-        navigator.clipboard.writeText(textToCopy).then(() => {
+        const markCopied = () => {
             if (!btnElement) return;
-            const originalHtml = btnElement.innerHTML;
+            const originalHtml = btnElement.dataset.origCopyHtml || btnElement.innerHTML;
+            btnElement.dataset.origCopyHtml = originalHtml;
             btnElement.classList.add('copied');
             btnElement.innerHTML = `
                 <svg class="y2k-icon" width="12" height="12" style="color:#10b981;"><use href="static/icons/y2k/sprite.svg#i-check"/></svg>
-                <span style="color:#10b981; font-weight:600;">¡Copiado!</span>
+                <span style="color:#10b981; font-weight:600;">Copiado ✓</span>
             `;
-            setTimeout(() => {
+            if (btnElement._copyResetTimer) clearTimeout(btnElement._copyResetTimer);
+            btnElement._copyResetTimer = setTimeout(() => {
                 btnElement.classList.remove('copied');
                 btnElement.innerHTML = originalHtml;
             }, 2000);
-        }).catch(err => {
-            console.error('Error al copiar al portapapeles:', err);
-        });
+        };
+
+        const fallbackCopy = () => {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = textToCopy;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                markCopied();
+            } catch (e) {
+                console.error('Error al copiar al portapapeles (fallback):', e);
+            }
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(textToCopy).then(markCopied).catch(fallbackCopy);
+        } else {
+            fallbackCopy();
+        }
     },
 
     copyEntireChat(btnElement) {

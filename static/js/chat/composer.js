@@ -113,6 +113,12 @@ window.ChatComposerController = {
                 const card = e.target.closest('.starter-card, .starter-list-item');
                 if (!card) return;
                 e.preventDefault();
+                const action = card.getAttribute('data-action');
+                if (action === 'load-local-gaje') {
+                    const fileInput = document.getElementById('local-flat-file-input');
+                    if (fileInput) fileInput.click();
+                    return;
+                }
                 const prompt = card.getAttribute('data-prompt');
                 const userInput = document.getElementById('user-input');
                 if (userInput && prompt) {
@@ -301,7 +307,12 @@ window.ChatComposerController = {
             if (rememberBtn) {
                 this.bindRememberBtn(rememberBtn, text, 'documental');
             }
+            const regenBtn = msgDiv.querySelector('.msg-regen-btn');
+            if (regenBtn) {
+                regenBtn.addEventListener('click', () => this.regenerateTurn(msgDiv));
+            }
         } else if (type === 'user') {
+            msgDiv.dataset.rawText = text;
             msgDiv.innerHTML = `
                 <div class="user-msg-wrap">
                     <div class="msg-content user-msg-content">
@@ -310,6 +321,9 @@ window.ChatComposerController = {
                     <footer class="user-msg-footer">
                         <time class="user-msg-time" datetime="${isoTime}" data-unix="${Number(posixVal).toFixed(3)}" data-tooltip="POSIX: ${Number(posixVal).toFixed(3)}s · ${timeStr}">${shortTime}</time>
                         <div class="user-msg-actions">
+                            <button type="button" class="user-msg-action-btn msg-edit-btn" data-tooltip="Editar y reenviar" aria-label="Editar y reenviar">
+                                <svg class="y2k-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                            </button>
                             <button type="button" class="user-msg-action-btn msg-remember-btn" data-tooltip="Recordar en .gmem" aria-label="Recordar en .gmem">
                                 <svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-database"/></svg>
                             </button>
@@ -321,6 +335,10 @@ window.ChatComposerController = {
                 </div>
             `;
 
+            const editBtn = msgDiv.querySelector('.msg-edit-btn');
+            if (editBtn) {
+                editBtn.addEventListener('click', () => this.editUserTurn(text));
+            }
             const copyBtn = msgDiv.querySelector('.copy-btn');
             if (copyBtn) {
                 copyBtn.addEventListener('click', () => {
@@ -337,6 +355,32 @@ window.ChatComposerController = {
 
         chatWindow.appendChild(msgDiv);
         chatWindow.scrollTop = chatWindow.scrollHeight;
+    },
+
+    editUserTurn(rawText) {
+        const userInput = document.getElementById('user-input');
+        if (!userInput) return;
+        userInput.value = rawText || '';
+        userInput.dispatchEvent(new Event('input'));
+        userInput.focus();
+        userInput.setSelectionRange(userInput.value.length, userInput.value.length);
+    },
+
+    regenerateTurn(botMsgEl) {
+        if (!botMsgEl || window.ChatState?.isGenerating) return;
+        let prev = botMsgEl.previousElementSibling;
+        while (prev && !prev.classList.contains('user')) {
+            prev = prev.previousElementSibling;
+        }
+        const promptText = prev?.dataset?.rawText || prev?.querySelector('.user-msg-content')?.innerText?.trim() || '';
+        if (!promptText) {
+            window.ChatUtils?.showToast('No se encontró un turno previo del usuario para regenerar.', 'warning', 2500);
+            return;
+        }
+        botMsgEl.remove();
+        if (prev) prev.remove();
+        this.editUserTurn(promptText);
+        this.sendMessage();
     },
 
     bindRememberBtn(btn, rawText, niche = 'documental') {
@@ -415,10 +459,16 @@ window.ChatComposerController = {
         pillsHtml += `<span class="telemetry-pill pill-timer pill-latency" data-tooltip="Tiempo de Inferencia: ${clockFormatted}"><svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-clock"/></svg> <span class="timer-display">${formattedSec}</span></span>`;
 
         if (meta) {
-            // 2. Velocidad de Generación (tok/s)
+            // 2. Velocidad de Generación (tok/s) y TTFT
             const tokSec = meta.tokens_per_second || meta.tokens_sec || (meta.decode_tokens_sec ? `${meta.decode_tokens_sec}` : null);
             if (tokSec) {
                 pillsHtml += `<span class="telemetry-pill pill-speed" data-tooltip="Velocidad de Generación"><svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-bolt"/></svg> <span>${tokSec} tok/s</span></span>`;
+            }
+            if (typeof meta.ttft_ms === 'number' && meta.ttft_ms > 0) {
+                pillsHtml += `<span class="telemetry-pill pill-ttft" data-tooltip="Time To First Token"><span>TTFT ${Math.round(meta.ttft_ms)}ms</span></span>`;
+            }
+            if (typeof meta.completion_tokens === 'number' && meta.completion_tokens > 0) {
+                pillsHtml += `<span class="telemetry-pill pill-tokens" data-tooltip="Tokens generados"><span>${meta.completion_tokens} tok</span></span>`;
             }
             // 3. Ratio de Compresión Semántica
             const ratio = meta.compression_ratio || (meta.ratio ? `${meta.ratio}x` : null);
@@ -441,6 +491,9 @@ window.ChatComposerController = {
                     ${pillsHtml}
                 </div>
                 <div class="msg-actions">
+                    <button type="button" class="msg-action-btn msg-regen-btn" data-tooltip="Regenerar respuesta" aria-label="Regenerar respuesta">
+                        <svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-refresh"/></svg>
+                    </button>
                     <button type="button" class="msg-action-btn msg-remember-btn" data-tooltip="Recordar en .gmem" aria-label="Recordar en .gmem">
                         <svg class="y2k-icon-inline"><use href="static/icons/y2k/sprite.svg#i-database"/></svg>
                     </button>
@@ -511,6 +564,10 @@ window.ChatComposerController = {
         const rememberBtn = footerEl.querySelector('.msg-remember-btn');
         if (rememberBtn) {
             this.bindRememberBtn(rememberBtn, fullText || msgEl.innerText, 'documental');
+        }
+        const regenBtn = footerEl.querySelector('.msg-regen-btn');
+        if (regenBtn) {
+            regenBtn.addEventListener('click', () => this.regenerateTurn(msgEl));
         }
         msgEl.appendChild(footerEl);
     },
