@@ -173,6 +173,47 @@ window.ChatSidebarController = {
         if (gmemConsolidateBtn) {
             gmemConsolidateBtn.addEventListener('click', () => this.consolidateMemory());
         }
+
+        // Gestos táctiles Swipe para abrir/cerrar el Drawer (Fase 4 #10)
+        this.initTouchGestures();
+    },
+
+    initTouchGestures() {
+        if (this._touchGesturesBound) return;
+        this._touchGesturesBound = true;
+
+        let startX = 0;
+        let startY = 0;
+        let tracking = false;
+        let wasOpen = false;
+
+        document.addEventListener('touchstart', (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            const t = e.touches[0];
+            const drawer = document.getElementById('chat-sidebar-drawer');
+            if (!drawer) return;
+            wasOpen = drawer.classList.contains('open');
+            if (wasOpen || t.clientX <= 28) {
+                startX = t.clientX;
+                startY = t.clientY;
+                tracking = true;
+            }
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            if (!tracking || !e.changedTouches || e.changedTouches.length === 0) return;
+            tracking = false;
+            const t = e.changedTouches[0];
+            const dx = t.clientX - startX;
+            const dy = Math.abs(t.clientY - startY);
+            if (dy > 42) return;
+
+            if (!wasOpen && dx >= 55) {
+                this.open();
+            } else if (wasOpen && dx <= -55) {
+                this.close();
+            }
+        }, { passive: true });
     },
 
     clearSearch() {
@@ -207,7 +248,7 @@ window.ChatSidebarController = {
 
         const searchInput = document.getElementById('sidebar-search-input');
         if (searchInput && window.innerWidth > 600) {
-            setTimeout(() => searchInput.focus(), 150);
+            setTimeout(() => searchInput.focus(), 60);
         }
     },
 

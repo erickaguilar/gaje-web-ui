@@ -31,9 +31,23 @@ window.ChatComposerController = {
 
         if (sendBtn) sendBtn.addEventListener('click', () => this.sendMessage());
 
+        const isTouchPrimary = () => Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
         if (userInput) {
+            // Ajustar hint visual en dispositivos táctiles (Fase 4 #9)
+            const hintEl = document.querySelector('.composer-hint');
+            if (hintEl && isTouchPrimary()) {
+                hintEl.innerHTML = 'Toca <span class="keycap">Enviar</span> · <span class="keycap">Enter</span> nueva línea';
+            }
+
             userInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
+                if (e.key !== 'Enter') return;
+                if (e.ctrlKey || e.metaKey) {
+                    e.preventDefault();
+                    this.sendMessage();
+                    return;
+                }
+                if (!e.shiftKey && !isTouchPrimary()) {
                     e.preventDefault();
                     this.sendMessage();
                 }

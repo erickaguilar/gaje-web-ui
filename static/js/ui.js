@@ -359,6 +359,76 @@
     });
   }
 
+  /* ── Atajos de Teclado Globales Desktop (Fase 4 #11) ── */
+  function initKeyboardShortcuts() {
+    if (document._gajeShortcutsBound) return;
+    document._gajeShortcutsBound = true;
+
+    document.addEventListener('keydown', function (e) {
+      var key = (e.key || '').toLowerCase();
+      var activeEl = document.activeElement;
+      var isEditable = activeEl && (
+        activeEl.tagName === 'INPUT' ||
+        activeEl.tagName === 'TEXTAREA' ||
+        activeEl.tagName === 'SELECT' ||
+        activeEl.isContentEditable
+      );
+
+      // Ctrl/Cmd + K -> Abrir drawer y enfocar búsqueda
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && key === 'k') {
+        e.preventDefault();
+        if (window.ChatSidebarController) {
+          window.ChatSidebarController.open();
+          var search = document.getElementById('sidebar-search-input');
+          if (search) setTimeout(function () { search.focus(); }, 60);
+        }
+        return;
+      }
+
+      // Ctrl/Cmd + Shift + O -> Nueva conversación
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && key === 'o') {
+        e.preventDefault();
+        if (window.ChatSidebarController) {
+          window.ChatSidebarController.newSession();
+        }
+        return;
+      }
+
+      // '/' fuera de campos editables -> Enfocar composer
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '/' && !isEditable) {
+        var input = document.getElementById('user-input');
+        if (input) {
+          e.preventDefault();
+          input.focus();
+        }
+        return;
+      }
+
+      // Escape -> Detener generación activa o cerrar popovers/drawer
+      if (e.key === 'Escape') {
+        if (window.ChatState && window.ChatState.isGenerating) {
+          var stopBtn = document.getElementById('stop-btn');
+          if (stopBtn && !stopBtn.hidden) {
+            stopBtn.click();
+            return;
+          }
+        }
+        var chatDd = document.getElementById('chat-actions-dropdown');
+        var chatBtn = document.getElementById('chat-overflow-menu-btn');
+        if (chatDd && !chatDd.hasAttribute('hidden')) {
+          chatDd.setAttribute('hidden', '');
+          if (chatBtn) chatBtn.setAttribute('aria-expanded', 'false');
+        }
+        var navDd = document.getElementById('y2k-menu-dropdown');
+        var navBtn = document.getElementById('y2k-menu-btn');
+        if (navDd && navDd.classList.contains('open')) {
+          navDd.classList.remove('open');
+          if (navBtn) navBtn.setAttribute('aria-expanded', 'false');
+        }
+      }
+    });
+  }
+
   /* ── Boot ── */
   function boot() {
     initReveal();
@@ -367,6 +437,7 @@
     initHeader();
     initFooter();
     initPwa();
+    initKeyboardShortcuts();
     updateVersionLabels();
   }
 
